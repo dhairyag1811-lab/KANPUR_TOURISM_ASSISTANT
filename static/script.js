@@ -602,8 +602,6 @@ window.showDetails = async function (placeName) {
       <a class="read-more-btn" href="${mapsUrl}" target="_blank" rel="noopener">Open Google Maps Directions ↗</a>
       <button type="button" class="map-btn" style="padding:10px 14px;" onclick="addToTrip(${p.place_id}, '${p.name.replace(/'/g, "\\'")}')">+ Add to Trip Planner</button>
             <button type="button" id="listenStoryBtn" class="map-btn" style="padding:10px 14px;">🎧 Listen to Story</button>
-      <button type="button" id="savePostcardBtn" class="map-btn" style="padding:10px 14px;">🖼️ Save Postcard</button>
-      <button type="button" class="map-btn" style="padding:10px 14px;" onclick="document.getElementById('editPlaceForm').classList.toggle('hidden')">✎ Update Live Info</button>
     </div>
 
     <form id="editPlaceForm" class="review-form hidden" style="margin-bottom:16px; background:var(--paper); padding:12px;">
@@ -1750,7 +1748,6 @@ function initCrazyPopAndTiltEffects() {
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // 1. Ambient Cursor Aura
   if (canHover && !prefersReduced && !document.getElementById("heroCursorAura")) {
     const aura = document.createElement("div");
     aura.id = "heroCursorAura";
@@ -1758,20 +1755,13 @@ function initCrazyPopAndTiltEffects() {
     document.body.appendChild(aura);
     let auraVisible = false;
     document.addEventListener("mousemove", (e) => {
-      if (!auraVisible) {
-        aura.style.opacity = "1";
-        auraVisible = true;
-      }
+      if (!auraVisible) { aura.style.opacity = "1"; auraVisible = true; }
       aura.style.left = `${e.clientX}px`;
       aura.style.top = `${e.clientY}px`;
     }, { passive: true });
-    document.addEventListener("mouseleave", () => {
-      aura.style.opacity = "0";
-      auraVisible = false;
-    });
+    document.addEventListener("mouseleave", () => { aura.style.opacity = "0"; auraVisible = false; });
   }
 
-  // 2. Hero Bento Mosaic subtle 3D parallax
   const hero = document.querySelector(".hero, .hero-section");
   const mosaic = document.querySelector(".hero-mosaic, .hero-bento, .hero-media");
   if (hero && mosaic && canHover && !prefersReduced) {
@@ -1781,46 +1771,26 @@ function initCrazyPopAndTiltEffects() {
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
       mosaic.style.transform = `perspective(1100px) rotateY(${nx * 6}deg) rotateX(${-ny * 5}deg)`;
     }, { passive: true });
-    hero.addEventListener("mouseleave", () => {
-      mosaic.style.transform = "";
-    });
+    hero.addEventListener("mouseleave", () => { mosaic.style.transform = ""; });
   }
 
-  // 3. Scroll-Triggered Spring Pop Reveal
   const popSelector = [
-    ".destination-card",
-    ".place-card",
-    ".corridor-card",
-    ".hotel-card",
-    ".food-card",
-    ".bento-card",
-    ".timeline-item",
-    ".timeline-card",
-    ".insight-card",
-    ".rec-card"
+    ".destination-card", ".place-card", ".corridor-card", ".hotel-card",
+    ".food-card", ".bento-card", ".insight-card", ".rec-card"
   ].join(", ");
-
   const tiltSelector = [
-    ".destination-card",
-    ".place-card",
-    ".corridor-card",
-    ".hotel-card",
-    ".food-card",
-    ".bento-card"
+    ".destination-card", ".place-card", ".corridor-card", ".hotel-card", ".food-card", ".bento-card"
   ].join(", ");
 
   const popObserver = !prefersReduced && "IntersectionObserver" in window
-    ? new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-popped");
-              popObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-      )
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-popped");
+            popObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" })
     : null;
 
   function attachTilt(el) {
@@ -1839,9 +1809,7 @@ function initCrazyPopAndTiltEffects() {
       el.style.setProperty("--spot-y", `${y}px`);
       el.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px) scale3d(1.015, 1.015, 1.015)`;
     });
-    el.addEventListener("mouseleave", () => {
-      el.style.transform = "";
-    });
+    el.addEventListener("mouseleave", () => { el.style.transform = ""; });
   }
 
   function enhanceDynamicCards(root = document) {
@@ -1860,22 +1828,12 @@ function initCrazyPopAndTiltEffects() {
   }
 
   enhanceDynamicCards(document);
+  new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+      if (m.addedNodes?.length) enhanceDynamicCards(document);
+    });
+  }).observe(document.body, { childList: true, subtree: true });
 
-  // Watch for newly rendered cards (e.g., after search/filter/DL recommendations)
-  const mutObs = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      if (m.addedNodes && m.addedNodes.length > 0) {
-        m.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) {
-            enhanceDynamicCards(node.parentElement || document);
-          }
-        });
-      }
-    }
-  });
-  mutObs.observe(document.body, { childList: true, subtree: true });
-
-  // 4. Tactile Click Ripple on buttons & chips
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button, .btn, .filter-btn, .mood-chip, .quick-chip, .corridor-chip");
     if (!btn || prefersReduced) return;
@@ -1894,7 +1852,6 @@ if (document.readyState === "loading") {
 } else {
   initCrazyPopAndTiltEffects();
 }
-
 
 function populateQuickAddPlaces() {
   const sel = document.getElementById("quickAddPlaceSelect");

@@ -29,10 +29,8 @@
     <li><a href="#smart-recommendations">Discover</a></li>
   </ul>
   <div class="nav-tools">
-    <button id="insightsBtn" class="theme-toggle" type="button" aria-label="Toggle Live Insights">✦ <span>Best Now</span></button>
     <button id="plannerBtn" class="theme-toggle" type="button" aria-label="Open Trip Planner">☰ <span>Trip (<strong id="plannerCount">0</strong>)</span></button>
     <button id="darkModeBtn" class="theme-toggle" type="button" aria-label="Toggle theme">◐ <span>Theme</span></button>
-    <button id="shareGuideBtn" class="theme-toggle" type="button" title="Share this guide">🔗 <span>Share</span></button>
     <a class="nav-cta" href="#places">Explore <span>↗</span></a>
   </div>
 </nav>
@@ -148,8 +146,6 @@
         <option value="featured">Sort: A–Z</option>
         <option value="visit">Sort: Best Visit Score Now</option>
       </select>
-      <button id="surpriseBtn" class="map-toggle-btn" type="button" title="Pick a top open spot for you right now">🎲 Surprise Me</button>
-      <button id="syncLiveBtn" class="map-toggle-btn" type="button" title="Sync latest timings &amp; entry fees into places.json">↻ Sync Live Info</button>
       <button id="toggleMapBtn" class="map-toggle-btn" type="button">Toggle Map ▾</button>
     </div>
   </div>
@@ -333,25 +329,6 @@
   </div>
 </section>
 
-<!-- INTERACTIVE 24-HOUR KANPUR TIMELINE -->
-<section class="timeline-section" aria-label="A Day in Kanpur">
-  <div class="timeline-header">
-    <div>
-      <span class="section-tag">EXPERIENCE KANPUR BY THE HOUR</span>
-      <h2>A Day Well Spent <em>in the City.</em></h2>
-    </div>
-    <p>Tap any time of day to see the best spots and filter matching landmarks below.</p>
-  </div>
-  <div class="timeline-tabs" role="tablist">
-    <button type="button" class="tl-tab active" data-slot="morning">🌅 6:30 AM · Sunrise &amp; Ghats</button>
-    <button type="button" class="tl-tab" data-slot="midday">🏛️ 11:00 AM · 1857 Heritage</button>
-    <button type="button" class="tl-tab" data-slot="afternoon">🌿 3:00 PM · Parks &amp; Science</button>
-    <button type="button" class="tl-tab" data-slot="evening">✨ 6:00 PM · Sunset &amp; Aarti</button>
-    <button type="button" class="tl-tab" data-slot="night">🍲 8:00 PM · Chaat &amp; Sweets</button>
-  </div>
-  <div id="timelineCard" class="timeline-card"></div>
-</section>
-
 <!-- NEW PROFESSIONAL SECTION 2: AI & Deep Learning Architecture -->
 <section id="architecture" class="culture-section">
   <div class="section-heading centered-heading">
@@ -410,44 +387,6 @@
       <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='biryani.jpg') }}" alt="Kanpur Biryani" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Kanpur Biryani</h3><p class="card-description">A fragrant rice preparation that brings together aromatic spices and the city’s diverse food influences.</p></div></article>
       <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='khasta kachori.jpg') }}" alt="Khasta Kachori" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Khasta Kachori</h3><p class="card-description">A crisp, flaky local favourite often enjoyed with a flavourful potato curry.</p></div></article>
       <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='batashe.jpg') }}" alt="Paani Batashe" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Paani Batashe</h3><p class="card-description">Crisp puris filled with spiced ingredients and tangy flavoured water—a classic street-food experience.</p></div></article>
-  </div>
-</section>
-
-<!-- EDITORIAL BENTO GRID: Kanpur Insider Essentials -->
-<section class="corridors-section">
-  <div class="section-heading centered-heading">
-    <span class="section-tag">LOCAL INSIDER ESSENTIALS</span>
-    <h2>Seasons, Metro &amp;<br><em>Neighbourhood Rhythms.</em></h2>
-    <p>Everything you need to move through Kanpur like a local—from Metro stops to evening bazaar trails.</p>
-  </div>
-  <div class="bento-grid">
-    <article class="bento-card bento-wide">
-      <span class="c-num">01 / KANPUR METRO &amp; TRANSIT</span>
-      <h3>Orange Line &amp; Central Connectivity</h3>
-      <p>Kanpur Metro's Orange Line connects <strong>IIT Kanpur → Kalyanpur → Rawatpur → Moti Jheel</strong> smoothly. Pair it with quick e-rickshaws to reach Moti Jheel, JK Temple, and Allen Forest Zoo without traffic stress.</p>
-      <div class="bento-tags">
-        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('How do I use Kanpur Metro to visit landmarks?')">Ask Metro Route ↗</button>
-        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('How far is Bithoor from Kanpur Central?')">Bithoor Distance ↗</button>
-      </div>
-    </article>
-    <article class="bento-card">
-      <span class="c-num">02 / BEST SEASON</span>
-      <h3>Oct – Mar (Golden Weather)</h3>
-      <p>Crisp mornings ideal for Brahmavart Ghat boat rides, Zoo walks, and 1857 Civil Lines trails. Monsoon evenings bring dramatic Ganga Barrage breezes.</p>
-    </article>
-    <article class="bento-card">
-      <span class="c-num">03 / BAZAARS &amp; SHOPPING</span>
-      <h3>Z Square to Naveen Market</h3>
-      <p>Modern dining &amp; brands at <strong>Z Square Mall</strong>; iconic street shopping, textiles &amp; snacks at <strong>Naveen Market, Gumti No. 5</strong>, and <strong>P Road</strong>.</p>
-    </article>
-    <article class="bento-card bento-wide">
-      <span class="c-num">04 / TEMPLE &amp; MUSEUM ETIQUETTE</span>
-      <h3>Smart Timing Reminders</h3>
-      <p><strong>Allen Forest Zoo</strong> &amp; <strong>Kanpur Sangrahalaya</strong> remain closed on Mondays. <strong>Anandeshwar Temple (Parmat)</strong> sees peak Monday &amp; Shravan crowds—visit early Tuesday–Thursday mornings for serene darshan.</p>
-      <div class="bento-tags">
-        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('Tell me Parmat Anandeshwar Temple & Ganga Aarti tips')">Aarti &amp; Darshan Tips ↗</button>
-      </div>
-    </article>
   </div>
 </section>
 
@@ -565,10 +504,7 @@
         <strong>Use or Save Your Trip</strong>
       </div>
       <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin-bottom:8px;">🗺️ Open Route in Google Maps ↗</button>
-      <div class="planner-action-grid">
-        <button id="optimizeTripBtn" type="button" class="planner-pill-btn">✨ AI Smart Order</button>
-        <button id="exportTripCardBtn" type="button" class="planner-pill-btn">📄 Save PNG Card</button>
-      </div>
+      <button id="optimizeTripBtn" type="button" class="planner-pill-btn" style="width:100%;">✨ AI Smart Order</button>
       <form id="plannerForm" class="planner-save-inline">
         <input id="itineraryTitle" type="text" placeholder="Name your trip (e.g., Sunday Heritage)" required maxlength="100">
         <button type="submit" class="quick-add-btn">Save</button>
