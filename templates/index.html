@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#a64b52">
+  <meta name="description" content="Explore Kanpur's heritage, culture, destinations, stays and local flavours with Kanpur Tourism Assistant.">
+  <title>Kanpur Tourism Assistant | Streets Full of Stories.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+<nav class="site-nav">
+  <a class="logo" href="#" aria-label="Kanpur Tourism home">
+    <span class="logo-mark">K</span>
+    <span>KANPUR <small>TOURISM ASSISTANT</small></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#corridors">Corridors</a></li>
+    <li><a href="#places">Places</a></li>
+    <li><a href="#architecture">Culture</a></li>
+    <li><a href="#hotels">Stays</a></li>
+    <li><a href="#food">Cuisine</a></li>
+    <li><a href="#smart-recommendations">Discover</a></li>
+  </ul>
+  <div class="nav-tools">
+    <button id="insightsBtn" class="theme-toggle" type="button" aria-label="Toggle Live Insights">✦ <span>Best Now</span></button>
+    <button id="plannerBtn" class="theme-toggle" type="button" aria-label="Open Trip Planner">☰ <span>Trip (<strong id="plannerCount">0</strong>)</span></button>
+    <button id="darkModeBtn" class="theme-toggle" type="button" aria-label="Toggle theme">◐ <span>Theme</span></button>
+    <button id="shareGuideBtn" class="theme-toggle" type="button" title="Share this guide">🔗 <span>Share</span></button>
+    <a class="nav-cta" href="#places">Explore <span>↗</span></a>
+  </div>
+</nav>
+
+<div class="pulse-strip" aria-label="Live Kanpur City Pulse">
+  <span id="liveCityPulse">✦ <strong>Kanpur Live:</strong> Checking local time &amp; best visiting window...</span>
+  <span id="liveWeatherBadge">⛅ Loading live Kanpur weather...</span>
+  <span id="liveSyncStatus">Auto-synced daily with live timings</span>
+</div>
+
+<section id="insightsBanner" class="insights-banner hidden" aria-label="Live Deep Learning Insights">
+  <div class="insights-inner">
+    <div>
+      <span class="section-tag">RIGHT NOW IN KANPUR</span>
+      <h3>Best Places to Visit This Hour</h3>
+    </div>
+    <button id="closeInsightsBtn" class="close-inline" type="button" aria-label="Close insights">×</button>
+  </div>
+  <div id="insightsGrid" class="insights-grid"></div>
+</section>
+
+<!-- Midnight Obsidian & Champagne Gold Luxury Hero -->
+<header class="hero-banner">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <span class="hero-pill-badge">✦ AI-Powered City Guide</span>
+      <h1>Discover Kanpur.<br><em>Beyond the familiar.</em></h1>
+      <p class="hero-copy">
+        From sacred Ganga riverfronts and 1857 heritage landmarks to lush eco-parks and iconic street food —
+        experience a city shaped by history, vibrant culture, and thoughtful local guidance.
+      </p>
+      <div class="hero-buttons">
+        <button type="button" class="explore-btn" onclick="document.getElementById('chatbotBtn').click()">✦ Ask Kanpur Mitra</button>
+        <a class="ai-btn" href="#places">Explore 21 Landmarks ↗</a>
+      </div>
+      <div class="hero-stats-row">
+        <div class="h-stat"><strong>21+</strong><span>Landmarks</span></div>
+        <div class="h-stat"><strong>04</strong><span>Corridors</span></div>
+        <div class="h-stat"><strong>24/7</strong><span>City Guide</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-mosaic">
+        <div class="hero-showcase">
+          <span class="hero-float-glass">✦ Live Timings · 21 Curated Spots</span>
+          <span class="hero-rating-pill">★ 4.8 Loved by Explorers</span>
+          <img id="heroCarouselImg" src="{{ url_for('static', filename='kanpur.jpg') }}" alt="Kanpur Riverfront &amp; Heritage" onerror="this.style.display='none'">
+          <div class="hero-carousel-dots" aria-label="Hero photo switcher">
+            <button type="button" class="hc-dot active" data-src="/static/kanpur.jpg" data-title="The Ganga, The City &amp; Its Stories" data-sub="Live timings, curated circuits, and instant guidance."></button>
+            <button type="button" class="hc-dot" data-src="/static/jk temple.jpg" data-title="JK Temple · Marble Serenity" data-sub="Iconic architecture &amp; peaceful evening aarti."></button>
+            <button type="button" class="hc-dot" data-src="/static/bithoor.jpg" data-title="Bithoor · Sacred Riverbend" data-sub="Brahmavart Ghat, Valmiki Ashram &amp; timeless calm."></button>
+            <button type="button" class="hc-dot" data-src="/static/ganga barrage.jpg" data-title="Ganga Barrage · Golden Hour" data-sub="Cool river breezes, sunsets &amp; evening chai."></button>
+          </div>
+          <div class="hero-showcase-overlay">
+            <span class="section-tag">UTTAR PRADESH · INDIA</span>
+            <h3>The Ganga, The City &amp; Its Stories</h3>
+            <p>Live timings, curated circuits, and instant guidance in one place.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="search-section" aria-label="Search the guide">
+  <div class="search-intro">
+    <span class="section-tag">LIVE CITY SEARCH &amp; PROXIMITY</span>
+    <h2>Where would you like to go?</h2>
+  </div>
+  <div class="search-toolbar">
+    <div class="search-control">
+      <input type="search" id="searchInput" placeholder="Search JK Temple, Bithoor, chaat, 1857..." aria-label="Search places, hotels or food">
+      <button id="globalSearchBtn" type="button">Search <span>→</span></button>
+    </div>
+    <div class="gps-control">
+      <select id="radiusSelect" aria-label="Nearby radius">
+        <option value="3">Within 3 km</option>
+        <option value="5" selected>Within 5 km</option>
+        <option value="10">Within 10 km</option>
+        <option value="25">Within 25 km</option>
+      </select>
+      <button id="nearbyBtn" type="button" class="gps-btn">Nearby Me <span>◎</span></button>
+    </div>
+  </div>
+  <div class="mood-strip" aria-label="Quick Mood Filter">
+    <span>Quick Mood:</span>
+    <button type="button" class="mood-pill" onclick="applyMoodFilter('spiritual')">🙏 Peaceful Temples</button>
+    <button type="button" class="mood-pill" onclick="applyMoodFilter('historical')">🏛️ 1857 Heritage</button>
+    <button type="button" class="mood-pill" onclick="applyMoodFilter('parks')">🌿 Riverfront &amp; Parks</button>
+    <button type="button" class="mood-pill" onclick="document.getElementById('food')?.scrollIntoView({behavior:'smooth'})">🍲 Local Street Food</button>
+  </div>
+</section>
+
+<section id="places" class="collection-section">
+  <div class="section-heading collection-heading">
+    <div><span class="section-tag">CURATED CITY GUIDE · 21 PLACES</span><h2>Find your place<br><em>in Kanpur.</em></h2></div>
+    <p>Explore sacred riverfronts, serene gardens, and storied landmarks with live visiting hours and directions.</p>
+  </div>
+
+  <div class="filter-bar">
+    <div id="categoryPills" class="filter-pills">
+      <button class="filter-pill active" data-cat="all" type="button">All (21)</button>
+      <button class="filter-pill" data-cat="spiritual" type="button">Spiritual</button>
+      <button class="filter-pill" data-cat="parks" type="button">Parks &amp; Riverfront</button>
+      <button class="filter-pill" data-cat="historical" type="button">Historical</button>
+      <button class="filter-pill" data-cat="museums" type="button">Museums &amp; Sports</button>
+      <button class="filter-pill" data-cat="saved" type="button">♥ Saved (<span id="savedCount">0</span>)</button>
+    </div>
+    <div class="filter-right">
+      <span id="filterStatus" class="filter-status">Showing all 21 destinations</span>
+      <select id="sortSelect" class="sort-select" aria-label="Sort landmarks">
+        <option value="featured">Sort: A–Z</option>
+        <option value="visit">Sort: Best Visit Score Now</option>
+      </select>
+      <button id="surpriseBtn" class="map-toggle-btn" type="button" title="Pick a top open spot for you right now">🎲 Surprise Me</button>
+      <button id="syncLiveBtn" class="map-toggle-btn" type="button" title="Sync latest timings &amp; entry fees into places.json">↻ Sync Live Info</button>
+      <button id="toggleMapBtn" class="map-toggle-btn" type="button">Toggle Map ▾</button>
+    </div>
+  </div>
+
+  <div class="quick-toggles" aria-label="Quick availability filters">
+    <span id="cityOpenSummary" class="open-summary-pill">Checking live status...</span>
+    <button id="openNowChip" class="quick-chip" type="button">● Open Right Now</button>
+    <button id="freeEntryChip" class="quick-chip" type="button">₹ Free Entry Only</button>
+  </div>
+
+  <div id="corridorBanner" class="corridor-banner hidden">
+    <div>
+      <strong id="corridorBannerTitle"></strong>
+      <span id="corridorBannerMeta"></span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="loadCorridorTripBtn" type="button" class="read-more-btn" style="padding:8px 14px;">+ Load Circuit to Trip</button>
+      <button id="resetCorridorBtn" type="button" class="map-toggle-btn">Show All</button>
+    </div>
+  </div>
+
+  <div id="mapWrap" class="map-wrap">
+    <div id="kanpurMap"></div>
+  </div>
+
+  <div class="places-container destination-grid" id="placesGrid">
+      <article class="place-card destination-card" data-name="JK Temple" data-cat="spiritual" data-corridor="Central Ecological Belt" data-lat="26.4735" data-lng="80.3037">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='jk temple.jpg') }}" alt="JK Temple" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>JK Temple</h3><p class="card-description">Famous marble temple dedicated to Lord Krishna.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 12:00 PM, 4:00 PM – 9:00 PM</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Hotel, Regenta Central</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('JK Temple')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=JK+Temple+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Kanpur Zoo" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.4981" data-lng="80.2995">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kanpur zoo.jpg') }}" alt="Kanpur Zoo" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · PARKS &amp; ZOO</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Zoo</h3><p class="card-description">A much-loved zoological park set within a spacious green landscape.</p><div class="destination-meta"><p><span>VISITING HOURS</span>8:00 AM – 5:30 PM</p><p><span>ENTRY</span>₹50</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Hotel Royal Cliff, Mandakini Royale</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Zoo')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Zoo" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Blue World Theme Park" data-cat="parks" data-corridor="Bithoor Spiritual Corridor" data-lat="26.5784" data-lng="80.2589">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='blue world.jpg') }}" alt="Blue World Theme Park" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · FAMILY</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Blue World Theme Park</h3><p class="card-description">A destination for family entertainment, rides and water-based attractions.</p><div class="destination-meta"><p><span>VISITING HOURS</span>10:00 AM – 7:00 PM</p><p><span>ENTRY</span>Depends on package</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Vijay Intercontinental</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Blue World')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Blue+World+Theme+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Ganga Barrage" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.5063" data-lng="80.3204">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='ganga barrage.jpg') }}" alt="Ganga Barrage" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · RIVERFRONT</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Ganga Barrage</h3><p class="card-description">A landmark riverfront setting offering expansive views of the Ganga.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Best visited in the evening</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Ganga Barrage')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Ganga+Barrage+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Moti Jheel" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.4765" data-lng="80.3137">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='moti jheel.jpg') }}" alt="Moti Jheel" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · PARKS</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Moti Jheel</h3><p class="card-description">A popular urban lake and recreation space surrounded by landscaped areas.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Open all day</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers, Regenta Central</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Moti Jheel')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Moti+Jheel+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Nana Rao Park" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4718" data-lng="80.3474">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='nana rao park.jpg') }}" alt="Nana Rao Park" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · 1857 HERITAGE</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Nana Rao Park</h3><p class="card-description">A historic public garden associated with the events of 1857.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 8:00 PM</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Royal Cliff</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Nana Rao Park')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Nana+Rao+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Bithoor" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.6126" data-lng="80.2719">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='bithoor.jpg') }}" alt="Bithoor" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Bithoor</h3><p class="card-description">A riverside heritage town known for its spiritual traditions and historical associations.</p><div class="destination-meta"><p><span>VISITING HOURS</span>October – March</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Local guest houses</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Bithoor')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Bithoor+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Phool Bagh" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4694" data-lng="80.3547">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='phool bagh.jpg') }}" alt="Phool Bagh" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · HISTORICAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Phool Bagh</h3><p class="card-description">A historic garden and civic landmark in the heart of Kanpur.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Open all day</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Phool Bagh')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Phool+Bagh+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="ISKCON Temple" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.5122" data-lng="80.2874">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='iskcon temple.jpg') }}" alt="ISKCON Temple" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>ISKCON Temple</h3><p class="card-description">A serene spiritual destination dedicated to Lord Krishna.</p><div class="destination-meta"><p><span>VISITING HOURS</span>4:30 AM – 8:30 PM</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Regenta Central</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('ISKCON Temple')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=ISKCON+Temple+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Kamla Retreat" data-cat="museums" data-corridor="Central Ecological Belt" data-lat="26.4926" data-lng="80.3075">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kamla retreat.jpg') }}" alt="Kamla Retreat" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · HERITAGE</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kamla Retreat</h3><p class="card-description">A distinctive heritage property known for its landscaped gardens and museum.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check visitor access before visiting</p><p><span>ENTRY</span>Check current visitor policy</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kamla Retreat')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kamla+Retreat+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Green Park Stadium" data-cat="museums" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4820" data-lng="80.3477">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='green park stadium.jpg') }}" alt="Green Park Stadium" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPORTS</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Green Park Stadium</h3><p class="card-description">Kanpur’s celebrated international cricket venue and sporting landmark.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Match days</p><p><span>ENTRY</span>Match ticket required</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Royal Cliff</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Green Park Stadium')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Green+Park+Stadium+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Jajmau" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4342" data-lng="80.4048">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='jajmau kanpur.jpg') }}" alt="Jajmau" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · ARCHAEOLOGY</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Jajmau</h3><p class="card-description">An ancient area recognised for its archaeological and historical significance.</p><div class="destination-meta"><p><span>VISITING HOURS</span>October – March</p><p><span>ENTRY</span>Depends on the site</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Jajmau')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Jajmau+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Brahmavart Ghat" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.6152" data-lng="80.2755">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='brahmavart ghat.jpg') }}" alt="Brahmavart Ghat" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Brahmavart Ghat</h3><p class="card-description">A revered riverside ghat in Bithoor, set along the banks of the Ganga.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Sunrise and sunset</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Local guest houses</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Brahmavart Ghat')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Brahmavart+Ghat+Bithoor" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Valmiki Ashram" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.6104" data-lng="80.2688">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='valmiki ashram.jpg') }}" alt="Valmiki Ashram" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Valmiki Ashram</h3><p class="card-description">A religious site associated with Maharishi Valmiki and the Ramayana tradition.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check locally before visiting</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Local guest houses</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Valmiki Ashram')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Valmiki+Ashram+Bithoor" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Dhruva Teela" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.6138" data-lng="80.2731">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='dhruva teela.jpg') }}" alt="Dhruva Teela" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Dhruva Teela</h3><p class="card-description">A sacred site in Bithoor associated with the story of the devotee Dhruva.</p><div class="destination-meta"><p><span>VISITING HOURS</span>October – March</p><p><span>ENTRY</span>Check locally</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Local guest houses</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Dhruva Teela')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Dhruva+Teela+Bithoor" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Kanpur Memorial Church" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4622" data-lng="80.3652">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kanpur memorial church.jpg') }}" alt="Kanpur Memorial Church" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · 1857 HERITAGE</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Memorial Church</h3><p class="card-description">A colonial-era heritage church noted for its distinctive Gothic architecture.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check locally</p><p><span>ENTRY</span>Check locally</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Memorial Church')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Memorial+Church" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Kanpur Sangrahalaya" data-cat="museums" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4689" data-lng="80.3541">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kanpur sangrahalaya.jpg') }}" alt="Kanpur Sangrahalaya" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · MUSEUM</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Sangrahalaya</h3><p class="card-description">A museum preserving collections connected with the city’s history and heritage.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check current museum policy</p><p><span>ENTRY</span>Check current museum policy</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Sangrahalaya')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Sangrahalaya" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Kanpur Planetarium" data-cat="museums" data-corridor="Central Ecological Belt" data-lat="26.4945" data-lng="80.2896">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kanpur planetarium.jpg') }}" alt="Kanpur Planetarium" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SCIENCE</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Planetarium</h3><p class="card-description">An educational destination offering visitors an introduction to astronomy and space.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check current schedule</p><p><span>ENTRY</span>Check current schedule</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Planetarium')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Planetarium" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Anandeshwar Temple" data-cat="spiritual" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4767" data-lng="80.3489">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='anandeshwar temple.jpg') }}" alt="Anandeshwar Temple" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · SPIRITUAL</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Anandeshwar Temple</h3><p class="card-description">A well-known Lord Shiva temple near Parmat Ghat on the banks of the Ganga.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Check locally</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Anandeshwar Temple')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Anandeshwar+Temple+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Atal Ghat" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.4940" data-lng="80.3358">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='atal ghat.jpg') }}" alt="Atal Ghat" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · RIVERFRONT</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Atal Ghat</h3><p class="card-description">A public riverfront destination with views across the Ganga.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Best around sunrise or sunset</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Atal Ghat')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Atal+Ghat+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+
+      <article class="place-card destination-card" data-name="Sarsaiya Ghat" data-cat="parks" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4730" data-lng="80.3621">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='sarsaiya ghat.jpg') }}" alt="Sarsaiya Ghat" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · RIVERFRONT</span></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Sarsaiya Ghat</h3><p class="card-description">A riverside ghat that offers a glimpse of Kanpur’s connection with the Ganga.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Best around sunrise or sunset</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> —</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Sarsaiya Ghat')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Sarsaiya+Ghat+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+      </article>
+  </div>
+</section>
+
+
+
+
+
+<section id="history" class="story-section">
+  <div class="story-image story-history"><span>HERITAGE / 01</span></div>
+  <div class="story-content">
+    <span class="section-tag">A LEGACY THAT ENDURES</span>
+    <h2>Stories etched<br><em>in time.</em></h2>
+    <p class="lead-copy">Kanpur’s past is woven into the wider story of North India—from its pivotal role in the Revolt of 1857 to its rise as the industrial “Manchester of India”.</p>
+    <p>Explore historic memorials, sacred riverfront ghats, and museums that preserve fragments of this layered story along the banks of the River Ganga.</p>
+    <a class="text-link" href="#places">Explore historic landmarks <span>↗</span></a>
+  </div>
+</section>
+
+<!-- NEW PROFESSIONAL SECTION 1: 4 Heritage Corridors -->
+<section id="corridors" class="corridors-section">
+  <div class="section-heading centered-heading">
+    <span class="section-tag">CURATED GEOGRAPHIC CIRCUITS</span>
+    <h2>Four Corridors.<br><em>One Seamless Journey.</em></h2>
+    <p>Click any corridor below to filter landmarks and focus the interactive city map automatically.</p>
+  </div>
+  <div class="corridor-grid">
+    <article class="corridor-card" onclick="filterByCorridor('Bithoor Spiritual Corridor')">
+      <span class="c-num">01 / CORRIDOR</span>
+      <h3>Bithoor Spiritual Corridor</h3>
+      <p>Valmiki Ashram, Brahmavart Ghat, Dhruva Teela, and ISKCON Temple along the serene Ganga bend.</p>
+      <span class="c-link">Filter Circuit ↗</span>
+    </article>
+    <article class="corridor-card" onclick="filterByCorridor('Central Ecological Belt')">
+      <span class="c-num">02 / CORRIDOR</span>
+      <h3>Central Ecological Belt</h3>
+      <p>Allen Forest Zoo, Moti Jheel, JK Temple, Ganga Barrage, and Kanpur Planetarium.</p>
+      <span class="c-link">Filter Circuit ↗</span>
+    </article>
+    <article class="corridor-card" onclick="filterByCorridor('Civil Lines 1857 Heritage')">
+      <span class="c-num">03 / CORRIDOR</span>
+      <h3>Civil Lines 1857 Heritage</h3>
+      <p>Nana Rao Park, Kanpur Memorial Church, Phool Bagh, Anandeshwar Temple, and Sangrahalaya.</p>
+      <span class="c-link">Filter Circuit ↗</span>
+    </article>
+    <article class="corridor-card" onclick="filterByCorridor('Markets & Culinary')">
+      <span class="c-num">04 / CORRIDOR</span>
+      <h3>Markets &amp; Culinary</h3>
+      <p>Thaggu Ke Laddu, Swaroop Nagar Gadbad Chaat, Z Square Mall, and Bada Chauraha trails.</p>
+      <span class="c-link">Filter Circuit ↗</span>
+    </article>
+  </div>
+</section>
+
+<!-- INTERACTIVE 24-HOUR KANPUR TIMELINE -->
+<section class="timeline-section" aria-label="A Day in Kanpur">
+  <div class="timeline-header">
+    <div>
+      <span class="section-tag">EXPERIENCE KANPUR BY THE HOUR</span>
+      <h2>A Day Well Spent <em>in the City.</em></h2>
+    </div>
+    <p>Tap any time of day to see the best spots and filter matching landmarks below.</p>
+  </div>
+  <div class="timeline-tabs" role="tablist">
+    <button type="button" class="tl-tab active" data-slot="morning">🌅 6:30 AM · Sunrise &amp; Ghats</button>
+    <button type="button" class="tl-tab" data-slot="midday">🏛️ 11:00 AM · 1857 Heritage</button>
+    <button type="button" class="tl-tab" data-slot="afternoon">🌿 3:00 PM · Parks &amp; Science</button>
+    <button type="button" class="tl-tab" data-slot="evening">✨ 6:00 PM · Sunset &amp; Aarti</button>
+    <button type="button" class="tl-tab" data-slot="night">🍲 8:00 PM · Chaat &amp; Sweets</button>
+  </div>
+  <div id="timelineCard" class="timeline-card"></div>
+</section>
+
+<!-- NEW PROFESSIONAL SECTION 2: AI & Deep Learning Architecture -->
+<section id="architecture" class="culture-section">
+  <div class="section-heading centered-heading">
+    <span class="section-tag">THE LIVING SPIRIT OF KANPUR</span>
+    <h2>Culture in every<br><em>corner of the city.</em></h2>
+    <p>Kanpur's identity is experienced as much in everyday life as in its celebrated landmarks.</p>
+  </div>
+  <div class="culture-grid">
+    <article class="culture-panel">
+      <span>01 / FESTIVALS &amp; RITUALS</span>
+      <h3>Traditions, Shared.</h3>
+      <p>From grand Janmashtami celebrations at JK Temple and ISKCON to evening Ganga Aarti at Brahmavart Ghat, Kanpur's warmth shines brightest in its community gatherings.</p>
+    </article>
+    <article class="culture-panel">
+      <span>02 / SACRED RIVERFRONTS</span>
+      <h3>Peace by the Ganga.</h3>
+      <p>Early morning boat rides at Bithoor, quiet walks along Atal Ghat, and cool evening breezes at Ganga Barrage reveal the city's calmest, most timeless rhythm.</p>
+    </article>
+    <article class="culture-panel">
+      <span>03 / 1857 LEGACY &amp; ARCHITECTURE</span>
+      <h3>Echoes of History.</h3>
+      <p>Red-brick Gothic arches at Kanpur Memorial Church, shaded avenues in Nana Rao Park, and historic Civic Gardens preserve pivotal chapters of North India's past.</p>
+    </article>
+    <article class="culture-panel">
+      <span>04 / EVENING BAZAARS &amp; CHAI</span>
+      <h3>Streets Full of Stories.</h3>
+      <p>Whether it is crisp evening chaat in Swaroop Nagar, Naveen Market strolls, or a box of Thaggu Ke Laddu near Bada Chauraha, every lane carries its own flavour.</p>
+    </article>
+  </div>
+</section>
+
+<section id="hotels" class="collection-section alternate-section">
+  <div class="section-heading collection-heading"><div><span class="section-tag">REST &amp; RECHARGE</span><h2>A considered stay<br><em>in the city.</em></h2></div><p>Explore a selection of featured accommodation options for a comfortable base while discovering Kanpur.</p></div>
+  <div class="places-container hotel-grid">
+      <article class="place-card hotel-card">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='landmark.jpg') }}" alt="The Landmark Towers" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">STAY IN KANPUR</span></div>
+        <div class="card-content"><span class="card-eyebrow">SELECTED ACCOMMODATION</span><h3>The Landmark Towers</h3><p class="rating-line">Guest rating reference <strong>4.5/5</strong></p><p class="card-description">Experience an elevated stay on Mall Road, with contemporary rooms, modern amenities and dining options for business and leisure travellers.</p><div class="card-actions single-action"><a class="map-btn" href="https://maps.google.com/?q=The+Landmark+Towers+Kanpur" target="_blank" rel="noopener noreferrer">View Location ↗</a></div></div>
+      </article>
+      <article class="place-card hotel-card">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='regenta cental.jpg') }}" alt="Regenta Central The Crystal" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">STAY IN KANPUR</span></div>
+        <div class="card-content"><span class="card-eyebrow">SELECTED ACCOMMODATION</span><h3>Regenta Central The Crystal</h3><p class="rating-line">Guest rating reference <strong>4.3/5</strong></p><p class="card-description">A comfortable city stay in Harsh Nagar, offering modern accommodation and convenient access to Kanpur’s key neighbourhoods.</p><div class="card-actions single-action"><a class="map-btn" href="https://maps.google.com/?q=Regenta+Central+The+Crystal+Kanpur" target="_blank" rel="noopener noreferrer">View Location ↗</a></div></div>
+      </article>
+      <article class="place-card hotel-card">
+        <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='royal cliff.jpg') }}" alt="Hotel Royal Cliff" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">STAY IN KANPUR</span></div>
+        <div class="card-content"><span class="card-eyebrow">SELECTED ACCOMMODATION</span><h3>Hotel Royal Cliff</h3><p class="rating-line">Guest rating reference <strong>4.2/5</strong></p><p class="card-description">A Swaroop Nagar address combining comfortable accommodation, dining facilities and convenient access to popular city destinations.</p><div class="card-actions single-action"><a class="map-btn" href="https://maps.google.com/?q=Hotel+Royal+Cliff+Kanpur" target="_blank" rel="noopener noreferrer">View Location ↗</a></div></div>
+      </article>
+  </div>
+</section>
+
+<section id="food" class="collection-section food-section">
+  <div class="section-heading collection-heading"><div><span class="section-tag">A TASTE OF KANPUR</span><h2>Local flavour.<br><em>Lasting memories.</em></h2></div><p>Discover familiar favourites and regional treats that bring the city’s food culture to life.</p></div>
+  <div class="places-container food-grid">
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='laddoo.jpg') }}" alt="Thaggu Ke Laddu" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Thaggu Ke Laddu</h3><p class="card-description">A signature Kanpur sweet, recognised for its rich taste and long-standing place in the city’s food culture.</p></div></article>
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kulfi.jpg') }}" alt="Badnaam Kulfi" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Badnaam Kulfi</h3><p class="card-description">A much-loved frozen dessert associated with the city’s famous sweet shop tradition.</p></div></article>
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='chat.jpg') }}" alt="Gadbad Chaat" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Gadbad Chaat</h3><p class="card-description">A lively combination of crisp textures, potatoes, savoury toppings and tangy chutneys.</p></div></article>
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='biryani.jpg') }}" alt="Kanpur Biryani" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Kanpur Biryani</h3><p class="card-description">A fragrant rice preparation that brings together aromatic spices and the city’s diverse food influences.</p></div></article>
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='khasta kachori.jpg') }}" alt="Khasta Kachori" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Khasta Kachori</h3><p class="card-description">A crisp, flaky local favourite often enjoyed with a flavourful potato curry.</p></div></article>
+      <article class="place-card food-card"><div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='batashe.jpg') }}" alt="Paani Batashe" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">LOCAL FLAVOURS</span></div><div class="card-content"><span class="card-eyebrow">A TASTE OF THE CITY</span><h3>Paani Batashe</h3><p class="card-description">Crisp puris filled with spiced ingredients and tangy flavoured water—a classic street-food experience.</p></div></article>
+  </div>
+</section>
+
+<!-- EDITORIAL BENTO GRID: Kanpur Insider Essentials -->
+<section class="corridors-section">
+  <div class="section-heading centered-heading">
+    <span class="section-tag">LOCAL INSIDER ESSENTIALS</span>
+    <h2>Seasons, Metro &amp;<br><em>Neighbourhood Rhythms.</em></h2>
+    <p>Everything you need to move through Kanpur like a local—from Metro stops to evening bazaar trails.</p>
+  </div>
+  <div class="bento-grid">
+    <article class="bento-card bento-wide">
+      <span class="c-num">01 / KANPUR METRO &amp; TRANSIT</span>
+      <h3>Orange Line &amp; Central Connectivity</h3>
+      <p>Kanpur Metro's Orange Line connects <strong>IIT Kanpur → Kalyanpur → Rawatpur → Moti Jheel</strong> smoothly. Pair it with quick e-rickshaws to reach Moti Jheel, JK Temple, and Allen Forest Zoo without traffic stress.</p>
+      <div class="bento-tags">
+        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('How do I use Kanpur Metro to visit landmarks?')">Ask Metro Route ↗</button>
+        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('How far is Bithoor from Kanpur Central?')">Bithoor Distance ↗</button>
+      </div>
+    </article>
+    <article class="bento-card">
+      <span class="c-num">02 / BEST SEASON</span>
+      <h3>Oct – Mar (Golden Weather)</h3>
+      <p>Crisp mornings ideal for Brahmavart Ghat boat rides, Zoo walks, and 1857 Civil Lines trails. Monsoon evenings bring dramatic Ganga Barrage breezes.</p>
+    </article>
+    <article class="bento-card">
+      <span class="c-num">03 / BAZAARS &amp; SHOPPING</span>
+      <h3>Z Square to Naveen Market</h3>
+      <p>Modern dining &amp; brands at <strong>Z Square Mall</strong>; iconic street shopping, textiles &amp; snacks at <strong>Naveen Market, Gumti No. 5</strong>, and <strong>P Road</strong>.</p>
+    </article>
+    <article class="bento-card bento-wide">
+      <span class="c-num">04 / TEMPLE &amp; MUSEUM ETIQUETTE</span>
+      <h3>Smart Timing Reminders</h3>
+      <p><strong>Allen Forest Zoo</strong> &amp; <strong>Kanpur Sangrahalaya</strong> remain closed on Mondays. <strong>Anandeshwar Temple (Parmat)</strong> sees peak Monday &amp; Shravan crowds—visit early Tuesday–Thursday mornings for serene darshan.</p>
+      <div class="bento-tags">
+        <button type="button" class="bento-tag-btn" onclick="askMitraQuick('Tell me Parmat Anandeshwar Temple & Ganga Aarti tips')">Aarti &amp; Darshan Tips ↗</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="smart-recommendations" class="recommendation-section">
+  <div class="recommendation-intro">
+    <span class="section-tag">TAILORED TO YOUR MOOD</span>
+    <h2>Let your interests<br><em>lead the way.</em></h2>
+    <p>Tell us what you enjoy—quiet temples, 1857 heritage, riverside walks, or family outings—and discover places curated for your pace.</p>
+  </div>
+  <div class="recommendation-form">
+    <label for="mlInterest">WHAT WOULD YOU LIKE TO EXPLORE?</label>
+    <div class="chatbox">
+      <input type="text" id="mlInterest" placeholder="e.g. history, temples, nature, family outings">
+      <button type="button" id="recommendBtn">Find destinations <span>→</span></button>
+    </div>
+    <p class="form-note">Curated suggestions matched to your interests and today's visiting hours.</p>
+  </div>
+  <div id="recommendationResults"></div>
+</section>
+
+<footer class="site-footer">
+  <a class="footer-brand" href="#">KANPUR <span>TOURISM ASSISTANT</span></a>
+  <p>A smart digital guide to the heritage, culture and experiences of Kanpur · Your smart guide to the city by the Ganga.</p>
+  <small>© 2026 Kanpur Tourism Assistant · Contact: <a href="mailto:kanpurtourismassistant@gmail.com" style="color:var(--gold);">kanpurtourismassistant@gmail.com</a></small>
+</footer>
+
+<!-- Floating Streets Full of Stories. Avatar -->
+<button id="chatbotBtn" class="chatbot-float" type="button" aria-label="Open Kanpur Mitra chat">
+  <span class="mitra-badge"><i class="mitra-dot"></i> Kanpur Mitra is here.</span>
+  <img src="{{ url_for('static', filename='kanpur_mitra.svg') }}" alt="Kanpur Mitra">
+</button>
+
+<div id="chatWindow" class="chatbot-window" aria-label="Kanpur Mitra Chatbot">
+  <div class="chat-header">
+    <div style="display:flex;align-items:center;">
+      <img class="chat-avatar-sm" src="{{ url_for('static', filename='kanpur_mitra.svg') }}" alt="Kanpur Mitra">
+      <div><span class="chat-status"></span><h3>Kanpur Mitra</h3><small id="aiModeLabel">Online • Your Kanpur Insider</small></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="clearChatBtn" type="button" title="New chat" aria-label="Clear chat" style="font-size:16px; opacity:0.85;">↺</button>
+      <button id="closeChat" type="button" aria-label="Close chat">×</button>
+    </div>
+  </div>
+  <div class="chat-chips">
+    <button type="button" class="chat-chip" data-q="Plan a 1-day Kanpur itinerary">1-Day Plan</button>
+    <button type="button" class="chat-chip" data-q="What are the best places to visit right now?">Best Right Now</button>
+    <button type="button" class="chat-chip" data-q="Tell me Kanpur's best hidden gems">Hidden Gems</button>
+    <button type="button" class="chat-chip" data-q="Famous street food in Kanpur">Street Food</button>
+    <button type="button" class="chat-chip" data-q="How do I plan a Bithoor trip?">Bithoor Guide</button>
+  </div>
+  <div id="chatBody">
+    <div class="chat-msg bot">
+      Hey there! 👋 I'm <strong>Kanpur Mitra</strong> — your cute local Kanpur companion!<br><br>
+      Ask me anything about Kanpur's temples, Ganga ghats, 1857 heritage, street food, hidden gems, or planning your day — I know every corner of the city! What would you like to explore today? ✨
+    </div>
+  </div>
+  <div class="chat-input">
+    <button id="voiceChatBtn" type="button" class="voice-btn" title="Speak to Kanpur Mitra" aria-label="Voice input">🎙️</button>
+    <input type="text" id="userInput" placeholder="Ask Kanpur Mitra anything..." aria-label="Your message">
+    <button id="sendBtn" type="button">Send</button>
+  </div>
+</div>
+
+<!-- Trip Planner Drawer -->
+<aside id="plannerDrawer" class="planner-drawer hidden" aria-label="Trip Planner">
+  <div class="chat-header">
+    <div>
+      <h3>Custom Trip Planner</h3>
+      <small>3 easy steps to plan &amp; navigate Kanpur</small>
+    </div>
+    <button id="closePlannerBtn" type="button" aria-label="Close planner">×</button>
+  </div>
+
+  <div class="planner-body">
+    <!-- STEP 1: Add Stops -->
+    <div class="planner-step-card">
+      <div class="planner-step-head">
+        <span class="step-pill">STEP 1</span>
+        <strong>Add Landmarks</strong>
+      </div>
+      <div class="quick-add-row">
+        <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
+          <option value="">Choose a Kanpur place...</option>
+        </select>
+        <button id="quickAddPlaceBtn" type="button" class="quick-add-btn">+ Add</button>
+      </div>
+      <div class="planner-quick-actions">
+        <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build 1-Day Plan</button>
+        <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear All</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Route & Budget -->
+    <div class="planner-step-card">
+      <div class="planner-step-head">
+        <span class="step-pill">STEP 2</span>
+        <strong>Your Route &amp; Live Budget</strong>
+      </div>
+      <ul id="plannerList" class="planner-list"></ul>
+      <div class="budget-controls">
+        <label for="transportModeSelect">Travel Mode</label>
+        <select id="transportModeSelect" aria-label="Travel mode for fare estimate">
+          <option value="auto">Auto / E-Rickshaw (₹12/km)</option>
+          <option value="cab" selected>Cab / Sedan (₹18/km)</option>
+          <option value="car">Private Car Fuel (₹9/km)</option>
+        </select>
+      </div>
+      <div id="routeEstimatorBox" class="route-estimator hidden"></div>
+    </div>
+
+    <!-- STEP 3: Navigate, Export & Save -->
+    <div class="planner-step-card">
+      <div class="planner-step-head">
+        <span class="step-pill">STEP 3</span>
+        <strong>Use or Save Your Trip</strong>
+      </div>
+      <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin-bottom:8px;">🗺️ Open Route in Google Maps ↗</button>
+      <div class="planner-action-grid">
+        <button id="optimizeTripBtn" type="button" class="planner-pill-btn">✨ AI Smart Order</button>
+        <button id="exportTripCardBtn" type="button" class="planner-pill-btn">📄 Save PNG Card</button>
+      </div>
+      <form id="plannerForm" class="planner-save-inline">
+        <input id="itineraryTitle" type="text" placeholder="Name your trip (e.g., Sunday Heritage)" required maxlength="100">
+        <button type="submit" class="quick-add-btn">Save</button>
+      </form>
+    </div>
+
+    <div class="saved-circuits-wrap">
+      <h4 style="margin:6px 0 10px; font-size:13px;">Saved Trips</h4>
+      <div id="savedItineraries"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Rich Place Detail & Deep Learning Modal -->
+<div id="placeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-content">
+    <button class="close-btn" type="button" aria-label="Close details">×</button>
+    <span class="section-tag">DESTINATION DETAILS</span>
+    <h2 id="modalTitle"></h2>
+    <p id="modalDescription"></p>
+    <div id="modalExtra"></div>
+  </div>
+</div>
+
+
+<!-- Best Now Modal -->
+<div id="insightsModal" class="modal" role="dialog" aria-modal="true" aria-label="Best Places Right Now">
+  <div class="modal-content">
+    <button id="closeInsightsModal" class="close-btn" type="button" aria-label="Close">×</button>
+    <span class="section-tag">RIGHT NOW IN KANPUR</span>
+    <h2>Best Places to Visit This Hour</h2>
+    <p>Live recommendations based on current timings, day of week, and expected footfall.</p>
+    <div id="insightsModalGrid" class="insights-grid" style="margin-top:18px;"></div>
+  </div>
+</div>
+
+<!-- Compare Bar & Modal -->
+<div id="compareBar" class="compare-bar hidden" aria-live="polite">
+  <span id="compareBarText">Select 2 places to compare</span>
+  <button id="openCompareBtn" class="compare-go" type="button">Compare Now</button>
+  <button id="clearCompareBtn" class="compare-clear" type="button">Clear</button>
+</div>
+
+<div id="compareModal" class="modal" role="dialog" aria-modal="true" aria-label="Compare Landmarks">
+  <div class="modal-content">
+    <button id="closeCompareModal" class="close-btn" type="button" aria-label="Close">×</button>
+    <span class="section-tag">SIDE-BY-SIDE COMPARISON</span>
+    <h2>Compare Kanpur Landmarks</h2>
+    <div id="compareTableWrap"></div>
+  </div>
+</div>
+
+<!-- Photo Lightbox -->
+<div id="photoLightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo Preview">
+  <div class="lightbox-inner">
+    <button id="closeLightbox" class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img id="lightboxImg" src="" alt="Kanpur landmark">
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+</div>
+
+<button id="backToTopBtn" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

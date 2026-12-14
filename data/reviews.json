@@ -1,0 +1,26 @@
+[
+  {
+    "review_id": 1,
+    "place_id": 1,
+    "reviewer_name": "Aarav Sharma",
+    "rating": 5,
+    "comment": "Peaceful marble architecture and mesmerizing evening aarti at JK Temple.",
+    "date": "2026-11-18"
+  },
+  {
+    "review_id": 2,
+    "place_id": 8,
+    "reviewer_name": "Priya Verma",
+    "rating": 5,
+    "comment": "Best place in Kanpur for an evening family walk and musical fountain.",
+    "date": "2026-11-24"
+  },
+  {
+    "review_id": 3,
+    "place_id": 2,
+    "reviewer_name": "Rohan Tiwari",
+    "rating": 5,
+    "comment": "Rich 1857 history and serene Ganga ghats at Bithoor.",
+    "date": "2026-12-01"
+  }
+]

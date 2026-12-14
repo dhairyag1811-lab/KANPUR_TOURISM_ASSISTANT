@@ -1,0 +1,7 @@
+[
+  {"category_id": 1, "name": "Religious & Spiritual", "slug": "spiritual"},
+  {"category_id": 2, "name": "Parks, Zoo & Riverfront", "slug": "parks"},
+  {"category_id": 3, "name": "Historical & Colonial", "slug": "historical"},
+  {"category_id": 4, "name": "Museums & Culture", "slug": "museums"},
+  {"category_id": 5, "name": "Markets & Culinary", "slug": "food"}
+]

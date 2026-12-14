@@ -1,0 +1,14 @@
+[
+  {
+    "itinerary_id": 1,
+    "title": "1-Day Family & Nature Circuit",
+    "place_ids": [7, 8, 1, 10],
+    "created_at": "2026-12-01"
+  },
+  {
+    "itinerary_id": 2,
+    "title": "1857 Heritage & Spiritual Trail",
+    "place_ids": [13, 17, 14, 3],
+    "created_at": "2026-12-03"
+  }
+]
