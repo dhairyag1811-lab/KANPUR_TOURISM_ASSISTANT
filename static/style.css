@@ -1314,8 +1314,18 @@ body.dark-mode .hero-banner {
 
 .pulse-strip {
   background: linear-gradient(90deg, rgba(212, 77, 66, 0.09), rgba(212, 137, 56, 0.12), rgba(212, 77, 66, 0.09));
-  border-bottom: 1px solid rgba(212, 137, 56, 0.22);
+  color: var(--ink) !important;
+  border: 1px solid rgba(212, 137, 56, 0.28);
   backdrop-filter: blur(10px);
+}
+.pulse-strip strong {
+  color: #b83b31 !important;
+}
+body.dark-mode .pulse-strip {
+  color: #f9efeb !important;
+}
+body.dark-mode .pulse-strip strong {
+  color: #ebbf7d !important;
 }
 
 .hero-stats-row .h-stat {

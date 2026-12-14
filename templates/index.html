@@ -454,65 +454,37 @@
 <aside id="plannerDrawer" class="planner-drawer hidden" aria-label="Trip Planner">
   <div class="chat-header">
     <div>
-      <h3>Custom Trip Planner</h3>
-      <small>3 easy steps to plan &amp; navigate Kanpur</small>
+      <h3>Trip Planner</h3>
+      <small>Pick places, view route &amp; save</small>
     </div>
     <button id="closePlannerBtn" type="button" aria-label="Close planner">×</button>
   </div>
 
   <div class="planner-body">
-    <!-- STEP 1: Add Stops -->
-    <div class="planner-step-card">
-      <div class="planner-step-head">
-        <span class="step-pill">STEP 1</span>
-        <strong>Add Landmarks</strong>
-      </div>
-      <div class="quick-add-row">
-        <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
-          <option value="">Choose a Kanpur place...</option>
-        </select>
-        <button id="quickAddPlaceBtn" type="button" class="quick-add-btn">+ Add</button>
-      </div>
-      <div class="planner-quick-actions">
-        <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build 1-Day Plan</button>
-        <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear All</button>
-      </div>
+    <div class="quick-add-row">
+      <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
+        <option value="">Choose a Kanpur place...</option>
+      </select>
+      <button id="quickAddPlaceBtn" type="button" class="quick-add-btn">+ Add</button>
+    </div>
+    <div class="planner-quick-actions" style="margin-bottom:14px;">
+      <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build Plan</button>
+      <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear</button>
     </div>
 
-    <!-- STEP 2: Route & Budget -->
-    <div class="planner-step-card">
-      <div class="planner-step-head">
-        <span class="step-pill">STEP 2</span>
-        <strong>Your Route &amp; Live Budget</strong>
-      </div>
-      <ul id="plannerList" class="planner-list"></ul>
-      <div class="budget-controls">
-        <label for="transportModeSelect">Travel Mode</label>
-        <select id="transportModeSelect" aria-label="Travel mode for fare estimate">
-          <option value="auto">Auto / E-Rickshaw (₹12/km)</option>
-          <option value="cab" selected>Cab / Sedan (₹18/km)</option>
-          <option value="car">Private Car Fuel (₹9/km)</option>
-        </select>
-      </div>
-      <div id="routeEstimatorBox" class="route-estimator hidden"></div>
-    </div>
+    <h4 style="margin:0 0 8px; font-size:13px;">Selected Places</h4>
+    <ul id="plannerList" class="planner-list"></ul>
+    <div id="routeEstimatorBox" class="route-estimator hidden"></div>
 
-    <!-- STEP 3: Navigate, Export & Save -->
-    <div class="planner-step-card">
-      <div class="planner-step-head">
-        <span class="step-pill">STEP 3</span>
-        <strong>Use or Save Your Trip</strong>
-      </div>
-      <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin-bottom:8px;">🗺️ Open Route in Google Maps ↗</button>
-      <button id="optimizeTripBtn" type="button" class="planner-pill-btn" style="width:100%;">✨ AI Smart Order</button>
-      <form id="plannerForm" class="planner-save-inline">
-        <input id="itineraryTitle" type="text" placeholder="Name your trip (e.g., Sunday Heritage)" required maxlength="100">
-        <button type="submit" class="quick-add-btn">Save</button>
-      </form>
-    </div>
+    <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin:8px 0 10px;">🗺️ Open Route in Google Maps ↗</button>
 
-    <div class="saved-circuits-wrap">
-      <h4 style="margin:6px 0 10px; font-size:13px;">Saved Trips</h4>
+    <form id="plannerForm" class="planner-save-inline">
+      <input id="itineraryTitle" type="text" placeholder="Trip name (e.g., Sunday Plan)" required maxlength="100">
+      <button type="submit" class="quick-add-btn">Save</button>
+    </form>
+
+    <div class="saved-circuits-wrap" style="margin-top:18px;">
+      <h4 style="margin:0 0 8px; font-size:13px;">Saved Trips</h4>
       <div id="savedItineraries"></div>
     </div>
   </div>
