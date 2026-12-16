@@ -322,10 +322,10 @@ document.getElementById("sortSelect")?.addEventListener("change", (e) => {
 
 async function runSmartAiSearch(queryText) {
   const q = (queryText || "").trim();
+  const modal = document.getElementById("aiSearchModal");
   const box = document.getElementById("aiSearchBox");
   if (!q) {
-    if (box) box.classList.add("hidden");
-    filterCards("");
+    clearAiSearch();
     return;
   }
 
@@ -335,9 +335,12 @@ async function runSmartAiSearch(queryText) {
     btn.disabled = true;
     btn.textContent = "Thinking...";
   }
+  if (modal) {
+    modal.style.display = "flex";
+    modal.classList.add("open");
+  }
   if (box) {
-    box.classList.remove("hidden");
-    box.innerHTML = `<div class="ai-search-loading">✨ Finding smart results for <strong>${escapeHtml(q)}</strong>...</div>`;
+    box.innerHTML = `<div class="ai-search-loading">✨ Searching smart results for <strong>${escapeHtml(q)}</strong>...</div>`;
   }
 
   try {
@@ -353,7 +356,6 @@ async function runSmartAiSearch(queryText) {
 
     let spotlightHtml = "";
 
-    // Case 1: Matched from the 21 Kanpur places -> show full visual card(s) centered at top!
     if (matchedPlaces.length > 0) {
       spotlightHtml = `<div class="ai-spotlight-grid">${matchedPlaces
         .map((p) => {
@@ -383,7 +385,7 @@ async function runSmartAiSearch(queryText) {
                     : ""
                 }
                 <div class="card-actions">
-                  <button type="button" class="read-more-btn" onclick="showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Discover More ↗</button>
+                  <button type="button" class="read-more-btn" onclick="clearAiSearch(); showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Discover More ↗</button>
                   <button type="button" class="ai-mini-btn add" onclick="addPlaceByIdToTrip(${p.place_id})">+ Trip</button>
                   <a class="map-btn" href="https://maps.google.com/?q=${encodeURIComponent(p.name + " Kanpur")}" target="_blank" rel="noopener noreferrer">View Map ↗</a>
                 </div>
@@ -392,7 +394,6 @@ async function runSmartAiSearch(queryText) {
         })
         .join("")}</div>`;
     } else if (data.custom_place && data.custom_place.name) {
-      // Case 2: Place outside the 21 landmarks -> AI builds an instant Place Card right at the top center!
       const cp = data.custom_place;
       spotlightHtml = `
         <div class="ai-spotlight-grid">
@@ -417,19 +418,20 @@ async function runSmartAiSearch(queryText) {
 
     if (box) {
       box.innerHTML = `
-        <div class="ai-search-head">
+        <div class="ai-search-head" style="padding-right:34px;">
           <span>✨ ${badge}</span>
-          <button type="button" class="ai-search-clear" onclick="clearAiSearch()">Close ✕</button>
         </div>
         ${data.answer ? `<p class="ai-search-text">${escapeHtml(data.answer)}</p>` : ""}
         ${spotlightHtml}
       `;
     }
 
-    // Keep the rest of the website intact!
+    // Keep the rest of the website completely intact behind the pop-up!
     filterCards("");
   } catch (err) {
-    filterCards(q);
+    if (box) {
+      box.innerHTML = `<p class="ai-search-text">Could not reach AI search right now. Please try again.</p>`;
+    }
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -439,12 +441,16 @@ async function runSmartAiSearch(queryText) {
 }
 
 function clearAiSearch() {
-  const input = document.getElementById("searchInput");
-  const box = document.getElementById("aiSearchBox");
-  if (input) input.value = "";
-  if (box) box.classList.add("hidden");
-  filterCards("");
+  const modal = document.getElementById("aiSearchModal");
+  if (modal) {
+    modal.style.display = "none";
+    modal.classList.remove("open");
+  }
 }
+
+document.getElementById("aiSearchModal")?.addEventListener("click", (e) => {
+  if (e.target.id === "aiSearchModal") clearAiSearch();
+});
 
 document.getElementById("searchInput")?.addEventListener("input", (e) => {
   if (!e.target.value.trim()) {
