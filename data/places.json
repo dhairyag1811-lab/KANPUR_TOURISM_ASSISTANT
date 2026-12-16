@@ -104,9 +104,9 @@
     "address": "Nawabganj, Azad Nagar, Kanpur 208002",
     "latitude": 26.4994,
     "longitude": 80.3051,
-    "timings": "8:00 AM - 5:30 PM",
+    "timings": "9:00 AM - 5:00 PM",
     "closed_on": "Monday",
-    "entry_fee": "INR 70",
+    "entry_fee": "INR 70 (Adult) / INR 35 (Child)",
     "best_time": "November to February (Morning)",
     "avg_rating": 4.5,
     "description": "One of India's rare zoological parks situated inside a natural reserve forest, featuring a serene botanical lake and diverse wildlife."
@@ -122,7 +122,7 @@
     "longitude": 80.3195,
     "timings": "5:00 AM - 9:00 PM",
     "closed_on": "None (Open Daily)",
-    "entry_fee": "Free",
+    "entry_fee": "INR 10 - INR 20 (Bal Udyan; Lake Grounds Free)",
     "best_time": "Evening (Musical Fountain)",
     "avg_rating": 4.6,
     "description": "Historic British-era reservoir transformed into Kanpur's favorite family park with landscaped gardens, boating, and an evening musical fountain."
@@ -170,7 +170,7 @@
     "longitude": 80.2361,
     "timings": "10:00 AM - 7:30 PM",
     "closed_on": "None (Open Daily)",
-    "entry_fee": "INR 700 - INR 900",
+    "entry_fee": "INR 600 - INR 850",
     "best_time": "Full Day Trip",
     "avg_rating": 4.4,
     "description": "Large amusement and water theme park featuring themed zones, thrilling rides, wave pools, and family entertainment."
@@ -202,7 +202,7 @@
     "longitude": 80.3621,
     "timings": "5:00 AM - 8:00 PM",
     "closed_on": "None (Open Daily)",
-    "entry_fee": "Free",
+    "entry_fee": "INR 20 - INR 30",
     "best_time": "Morning / Evening Walk",
     "avg_rating": 4.5,
     "description": "Kanpur's largest public park commemorating the heroes of the 1857 First War of Independence with bronze statues and heritage banyan trees."
@@ -266,7 +266,7 @@
     "longitude": 80.3598,
     "timings": "10:30 AM - 4:30 PM",
     "closed_on": "Monday",
-    "entry_fee": "INR 20",
+    "entry_fee": "INR 10 - INR 20",
     "best_time": "Daytime (Tue to Sun)",
     "avg_rating": 4.4,
     "description": "Official city museum housed in a grand colonial hall, preserving rare 1857 rebellion artifacts, weaponry, and regional archaeology."
@@ -282,7 +282,7 @@
     "longitude": 80.3522,
     "timings": "11:00 AM - 5:00 PM",
     "closed_on": "Monday",
-    "entry_fee": "INR 50",
+    "entry_fee": "INR 25 - INR 50",
     "best_time": "Afternoon Dome Shows",
     "avg_rating": 4.3,
     "description": "Educational astronomy dome and science gallery offering daily Hindi and English celestial shows for students and families."

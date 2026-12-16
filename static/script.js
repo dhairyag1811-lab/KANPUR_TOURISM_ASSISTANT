@@ -320,12 +320,110 @@ document.getElementById("sortSelect")?.addEventListener("change", (e) => {
   cards.forEach((c) => grid.appendChild(c));
 });
 
+async function runSmartAiSearch(queryText) {
+  const q = (queryText || "").trim();
+  const box = document.getElementById("aiSearchBox");
+  if (!q) {
+    if (box) box.classList.add("hidden");
+    filterCards("");
+    return;
+  }
+
+  const btn = document.getElementById("globalSearchBtn");
+  const prevBtn = btn ? btn.innerHTML : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Thinking...";
+  }
+  if (box) {
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="ai-search-loading">✨ Asking AI about <strong>${escapeHtml(q)}</strong>...</div>`;
+  }
+
+  try {
+    const res = await fetch("/api/smart-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q }),
+    });
+    const data = await res.json();
+    const ids = new Set(data.matched_place_ids || []);
+    const matchedPlaces = allApiPlaces.filter((p) => ids.has(p.place_id));
+    if (box && data.answer) {
+      const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
+      const topCardsHtml = matchedPlaces.length
+        ? `<div class="ai-top-cards">${matchedPlaces
+            .map(
+              (p) => `
+              <div class="ai-mini-card">
+                <div class="ai-mini-info">
+                  <strong>${escapeHtml(p.name)}</strong>
+                  <span>${escapeHtml(p.locality)} · ${escapeHtml(p.timings)} · <b>${escapeHtml(p.entry_fee)}</b></span>
+                </div>
+                <div class="ai-mini-actions">
+                  <button type="button" class="ai-mini-btn" onclick="showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Details ↗</button>
+                  <button type="button" class="ai-mini-btn add" onclick="addPlaceByIdToTrip(${p.place_id})">+ Trip</button>
+                </div>
+              </div>`
+            )
+            .join("")}</div>`
+        : "";
+      box.innerHTML = `
+        <div class="ai-search-head">
+          <span>✨ ${badge} Answer</span>
+          <button type="button" class="ai-search-clear" onclick="clearAiSearch()">Clear ✕</button>
+        </div>
+        <p class="ai-search-text">${escapeHtml(data.answer)}</p>
+        ${topCardsHtml}
+      `;
+    }
+    if (ids.size > 0) {
+      const cards = document.querySelectorAll("#placesGrid .destination-card");
+      let visible = 0;
+      cards.forEach((card) => {
+        const matched = findApiPlace(card.dataset.name);
+        const show = matched && ids.has(matched.place_id);
+        card.classList.toggle("hidden", !show);
+        if (show) visible++;
+      });
+      document.getElementById("filterStatus").textContent = `AI matched ${visible} destination${visible === 1 ? "" : "s"} for "${q}"`;
+      syncMapWithVisibleCards();
+    } else {
+      // General / non-21-places query: show smart AI answer above and keep all 21 places visible below
+      filterCards("");
+    }
+  } catch (err) {
+    filterCards(q);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = prevBtn;
+    }
+  }
+}
+
+function clearAiSearch() {
+  const input = document.getElementById("searchInput");
+  const box = document.getElementById("aiSearchBox");
+  if (input) input.value = "";
+  if (box) box.classList.add("hidden");
+  filterCards("");
+}
+
 document.getElementById("searchInput")?.addEventListener("input", (e) => {
+  if (!e.target.value.trim()) {
+    document.getElementById("aiSearchBox")?.classList.add("hidden");
+  }
   filterCards(e.target.value);
 });
+document.getElementById("searchInput")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runSmartAiSearch(e.target.value);
+  }
+});
 document.getElementById("globalSearchBtn")?.addEventListener("click", () => {
-  filterCards(document.getElementById("searchInput").value);
-  document.getElementById("places")?.scrollIntoView({ behavior: "smooth" });
+  runSmartAiSearch(document.getElementById("searchInput").value);
 });
 
 // 4. Haversine GPS Nearby Search
@@ -1897,3 +1995,40 @@ document.getElementById("clearTripBtn")?.addEventListener("click", () => {
 });
 
 document.getElementById("plannerBtn")?.addEventListener("click", populateQuickAddPlaces);
+
+window.addPlaceByIdToTrip = function (placeId) {
+  const p = allApiPlaces.find((x) => x.place_id === placeId);
+  if (!p) return;
+  if (!plannerStops.some((s) => s.place_id === p.place_id)) {
+    plannerStops.push(p);
+    if (typeof renderPlanner === "function") renderPlanner();
+    showToast(`Added ${p.name} to your Trip!`);
+  } else {
+    showToast(`${p.name} is already in your Trip`);
+  }
+};
+
+window.applyPresetTrip = function (presetKey) {
+  const presets = {
+    spiritual: [1, 4, 2, 10], // JK Temple, ISKCON, Bithoor, Atal Ghat
+    heritage: [13, 14, 16, 17], // Nana Rao Park, Memorial Church, Phool Bagh, Museum
+    family: [7, 8, 9, 11], // Zoo, Moti Jheel, Ganga Barrage, Blue World
+  };
+  const titles = {
+    spiritual: "Kanpur Spiritual Tour",
+    heritage: "1857 Heritage Walk",
+    family: "Kanpur Family & Parks Day",
+  };
+  const ids = presets[presetKey] || [];
+  const chosen = ids.map((id) => allApiPlaces.find((p) => p.place_id === id)).filter(Boolean);
+  if (!chosen.length) {
+    showToast("Places are still loading — try again in a second.");
+    return;
+  }
+  plannerStops.length = 0;
+  chosen.forEach((p) => plannerStops.push(p));
+  const titleInput = document.getElementById("itineraryTitle");
+  if (titleInput) titleInput.value = titles[presetKey] || "My Kanpur Trip";
+  if (typeof renderPlanner === "function") renderPlanner();
+  showToast(`Loaded "${titles[presetKey]}" (${chosen.length} stops)!`);
+};

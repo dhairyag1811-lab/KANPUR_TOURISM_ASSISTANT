@@ -1,5 +1,6 @@
 import html
 import json
+import threading
 import math
 import os
 from datetime import date, datetime
@@ -369,6 +370,40 @@ def call_gemini_or_fallback(prompt, places, history=None):
     return _build_local_ai_reply(prompt, places, history), "local"
 
 
+_SYNC_LOCK = threading.Lock()
+_SYNC_IN_PROGRESS = False
+
+
+def _run_background_sync():
+    global _SYNC_IN_PROGRESS
+    try:
+        sync_places_live()
+    finally:
+        with _SYNC_LOCK:
+            _SYNC_IN_PROGRESS = False
+
+
+def _trigger_background_sync_if_stale(places):
+    global _SYNC_IN_PROGRESS
+    if not places:
+        return False
+    lv_str = str(places[0].get("last_verified", "")).strip()
+    if lv_str:
+        try:
+            lv_dt = datetime.strptime(lv_str[:16], "%Y-%m-%d %H:%M")
+            if (datetime.now() - lv_dt).total_seconds() < 6 * 3600:
+                return False
+        except ValueError:
+            if lv_str.startswith(date.today().isoformat()):
+                return False
+    with _SYNC_LOCK:
+        if _SYNC_IN_PROGRESS:
+            return True
+        _SYNC_IN_PROGRESS = True
+    threading.Thread(target=_run_background_sync, daemon=True).start()
+    return True
+
+
 def sync_places_live():
     places = load_json(PLACES_FILE)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -506,10 +541,7 @@ def api_weather():
 @app.route("/api/places", methods=["GET"])
 def api_places():
     places = load_json(PLACES_FILE)
-    today_prefix = date.today().isoformat()
-    if places and not str(places[0].get("last_verified", "")).startswith(today_prefix):
-        sync_places_live()
-        places = load_json(PLACES_FILE)
+    sync_started = _trigger_background_sync_if_stale(places)
     category = request.args.get("category", "").strip().lower()
     corridor = request.args.get("corridor", "").strip().lower()
 
@@ -524,7 +556,13 @@ def api_places():
         item["crowd_prediction"] = predict_crowd_and_visit_score(p)
         enriched.append(item)
 
-    return jsonify({"count": len(enriched), "places": enriched})
+    last_verified = places[0].get("last_verified", "") if places else ""
+    return jsonify({
+        "count": len(enriched),
+        "places": enriched,
+        "last_verified": last_verified,
+        "ai_sync_active": sync_started,
+    })
 
 
 @app.route("/api/places/<int:place_id>", methods=["GET"])
@@ -586,7 +624,9 @@ def api_dl_recommend():
 
     places = load_json(PLACES_FILE)
     recs = recommend_by_interest(interest, places, top_k=3)
-    return jsonify({"interest": interest, "recommendations": recs})
+    names_str = ", ".join(r["name"] for r in recs)
+    ai_summary = f"Top AI-matched Kanpur spots for '{interest}': {names_str}."
+    return jsonify({"interest": interest, "recommendations": recs, "ai_summary": ai_summary})
 
 
 @app.route("/api/ai-insights", methods=["GET"])
@@ -623,6 +663,95 @@ def api_ai_insights():
             "total_reviews_analyzed": len(reviews),
         }
     )
+
+
+
+def smart_search_with_ai(query, places):
+    """Answer any natural-language search query and return matched place_ids."""
+    q = (query or "").strip()
+    if not q:
+        return {"query": "", "answer": "", "matched_place_ids": [p["place_id"] for p in places], "mode": "all"}
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key:
+        try:
+            from google import genai
+            from google.genai import types
+
+            client = genai.Client(api_key=api_key)
+            compact = [
+                {
+                    "place_id": p["place_id"],
+                    "name": p["name"],
+                    "category": p["category"],
+                    "locality": p["locality"],
+                    "timings": p["timings"],
+                    "closed_on": p["closed_on"],
+                    "entry_fee": p["entry_fee"],
+                    "best_time": p["best_time"],
+                }
+                for p in places
+            ]
+            prompt = (
+                "You are the Smart AI Search Engine for Kanpur Tourism Assistant. "
+                "The user searched for: " + json.dumps(q) + ". "
+                "Using LANDMARKS_JSON (and Google Search if needed for latest fees/timings or general queries), "
+                "return ONLY valid JSON with keys: "
+                "answer (a helpful, concise 2-3 sentence direct answer in the user's language/vibe, no markdown asterisks) "
+                "and matched_place_ids (array of matching integer place_ids from LANDMARKS_JSON, max 6, or empty if general query).\n"
+                f"LANDMARKS_JSON: {json.dumps(compact, ensure_ascii=False)}"
+            )
+            resp = None
+            for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash"):
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
+                    )
+                    break
+                except Exception:
+                    try:
+                        resp = client.models.generate_content(model=model_name, contents=prompt)
+                        break
+                    except Exception:
+                        pass
+            raw = (getattr(resp, "text", None) or "").strip()
+            s, e = raw.find("{"), raw.rfind("}")
+            if s != -1 and e != -1:
+                parsed = json.loads(raw[s : e + 1])
+                valid_ids = {p["place_id"] for p in places}
+                ids = [int(pid) for pid in parsed.get("matched_place_ids", []) if str(pid).isdigit() and int(pid) in valid_ids]
+                ans = (parsed.get("answer") or "").strip()
+                if ans:
+                    return {"query": q, "answer": ans, "matched_place_ids": ids, "mode": "gemini"}
+        except Exception as exc:
+            print("SMART_SEARCH_ERR:", repr(exc))
+
+    # Local AI fallback: combine keyword + Cosine-Similarity + local conversational reply
+    ql = q.lower()
+    keyword_ids = [
+        p["place_id"]
+        for p in places
+        if ql in " ".join([p.get("name", ""), p.get("locality", ""), p.get("category", ""), p.get("corridor", ""), p.get("description", ""), p.get("entry_fee", "")]).lower()
+    ]
+    sim_recs = recommend_by_interest(q, places, top_k=4)
+    sim_ids = [r["place_id"] for r in sim_recs if r.get("match_score", 0) > 0]
+    merged_ids = list(dict.fromkeys(keyword_ids + sim_ids))[:6]
+    answer = _build_local_ai_reply(q, places)
+    return {"query": q, "answer": answer, "matched_place_ids": merged_ids, "mode": "local-ai"}
+
+
+@app.route("/api/smart-search", methods=["POST"])
+def api_smart_search():
+    payload = request.get_json(silent=True) or {}
+    q = (payload.get("query") or "").strip()
+    if not q:
+        return jsonify({"error": "Search query cannot be empty"}), 400
+    if len(q) > 300:
+        return jsonify({"error": "Query too long (max 300 chars)"}), 400
+    places = load_json(PLACES_FILE)
+    return jsonify(smart_search_with_ai(q, places))
 
 
 @app.route("/api/search", methods=["GET"])

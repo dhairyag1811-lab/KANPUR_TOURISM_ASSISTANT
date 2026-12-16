@@ -103,8 +103,8 @@
   </div>
   <div class="search-toolbar">
     <div class="search-control">
-      <input type="search" id="searchInput" placeholder="Search JK Temple, Bithoor, chaat, 1857..." aria-label="Search places, hotels or food">
-      <button id="globalSearchBtn" type="button">Search <span>→</span></button>
+      <input type="search" id="searchInput" placeholder="Ask or search anything (e.g., Moti Jheel entry fee, open parks, 1857)..." aria-label="Search places, hotels or food">
+      <button id="globalSearchBtn" type="button">✨ AI Search <span>→</span></button>
     </div>
     <div class="gps-control">
       <select id="radiusSelect" aria-label="Nearby radius">
@@ -123,6 +123,7 @@
     <button type="button" class="mood-pill" onclick="applyMoodFilter('parks')">🌿 Riverfront &amp; Parks</button>
     <button type="button" class="mood-pill" onclick="document.getElementById('food')?.scrollIntoView({behavior:'smooth'})">🍲 Local Street Food</button>
   </div>
+  <div id="aiSearchBox" class="ai-search-box hidden" aria-live="polite"></div>
 </section>
 
 <section id="places" class="collection-section">
@@ -179,12 +180,12 @@
 
       <article class="place-card destination-card" data-name="Kanpur Zoo" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.4981" data-lng="80.2995">
         <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='kanpur zoo.jpg') }}" alt="Kanpur Zoo" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · PARKS &amp; ZOO</span></div>
-        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Zoo</h3><p class="card-description">A much-loved zoological park set within a spacious green landscape.</p><div class="destination-meta"><p><span>VISITING HOURS</span>8:00 AM – 5:30 PM</p><p><span>ENTRY</span>₹50</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Hotel Royal Cliff, Mandakini Royale</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Zoo')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Zoo" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Kanpur Zoo</h3><p class="card-description">A much-loved zoological park set within a spacious green landscape.</p><div class="destination-meta"><p><span>VISITING HOURS</span>9:00 AM – 5:00 PM</p><p><span>ENTRY</span>₹70 (Adult) / ₹35 (Child)</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Hotel Royal Cliff, Mandakini Royale</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Kanpur Zoo')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Kanpur+Zoo" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
       </article>
 
       <article class="place-card destination-card" data-name="Blue World Theme Park" data-cat="parks" data-corridor="Bithoor Spiritual Corridor" data-lat="26.5784" data-lng="80.2589">
         <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='Blue world.jpg') }}" alt="Blue World Theme Park" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · FAMILY</span></div>
-        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Blue World Theme Park</h3><p class="card-description">A destination for family entertainment, rides and water-based attractions.</p><div class="destination-meta"><p><span>VISITING HOURS</span>10:00 AM – 7:00 PM</p><p><span>ENTRY</span>Depends on package</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Vijay Intercontinental</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Blue World')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Blue+World+Theme+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Blue World Theme Park</h3><p class="card-description">A destination for family entertainment, rides and water-based attractions.</p><div class="destination-meta"><p><span>VISITING HOURS</span>10:00 AM – 7:30 PM</p><p><span>ENTRY</span>₹600 – ₹850</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Vijay Intercontinental</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Blue World')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Blue+World+Theme+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
       </article>
 
       <article class="place-card destination-card" data-name="Ganga Barrage" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.5063" data-lng="80.3204">
@@ -194,12 +195,12 @@
 
       <article class="place-card destination-card" data-name="Moti Jheel" data-cat="parks" data-corridor="Central Ecological Belt" data-lat="26.4765" data-lng="80.3137">
         <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='moti jheel.jpg') }}" alt="Moti Jheel" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · PARKS</span></div>
-        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Moti Jheel</h3><p class="card-description">A popular urban lake and recreation space surrounded by landscaped areas.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Open all day</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers, Regenta Central</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Moti Jheel')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Moti+Jheel+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Moti Jheel</h3><p class="card-description">A popular urban lake and recreation space surrounded by landscaped areas.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 9:00 PM</p><p><span>ENTRY</span>₹10 – ₹20 (Bal Udyan)</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers, Regenta Central</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Moti Jheel')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Moti+Jheel+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
       </article>
 
       <article class="place-card destination-card" data-name="Nana Rao Park" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4718" data-lng="80.3474">
         <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='nana rao park.jpg') }}" alt="Nana Rao Park" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · 1857 HERITAGE</span></div>
-        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Nana Rao Park</h3><p class="card-description">A historic public garden associated with the events of 1857.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 8:00 PM</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Royal Cliff</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Nana Rao Park')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Nana+Rao+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Nana Rao Park</h3><p class="card-description">A historic public garden associated with the events of 1857.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 8:00 PM</p><p><span>ENTRY</span>₹20 – ₹30</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Royal Cliff</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Nana Rao Park')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Nana+Rao+Park+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
       </article>
 
       <article class="place-card destination-card" data-name="Bithoor" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.6126" data-lng="80.2719">
@@ -209,7 +210,7 @@
 
       <article class="place-card destination-card" data-name="Phool Bagh" data-cat="historical" data-corridor="Civil Lines 1857 Heritage" data-lat="26.4694" data-lng="80.3547">
         <div class="card-image-wrap"><img class="card-image" src="{{ url_for('static', filename='phool bagh.jpg') }}" alt="Phool Bagh" loading="lazy" onerror="this.classList.add('image-unavailable')"><span class="image-kicker">KANPUR · HISTORICAL</span></div>
-        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Phool Bagh</h3><p class="card-description">A historic garden and civic landmark in the heart of Kanpur.</p><div class="destination-meta"><p><span>VISITING HOURS</span>Open all day</p><p><span>ENTRY</span>Free</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Phool Bagh')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Phool+Bagh+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
+        <div class="card-content"><span class="card-eyebrow">DISCOVER KANPUR</span><h3>Phool Bagh</h3><p class="card-description">A historic garden and civic landmark in the heart of Kanpur.</p><div class="destination-meta"><p><span>VISITING HOURS</span>5:00 AM – 9:00 PM</p><p><span>ENTRY</span>₹10 – ₹20 (Bal Udyan)</p></div><p class="nearby-note"><strong>Nearby stays:</strong> Landmark Towers</p><div class="card-actions"><button type="button" class="read-more-btn" onclick="showDetails('Phool Bagh')">Discover More ↗</button><a class="map-btn" href="https://maps.google.com/?q=Phool+Bagh+Kanpur" target="_blank" rel="noopener noreferrer">View Map ↗</a></div></div>
       </article>
 
       <article class="place-card destination-card" data-name="ISKCON Temple" data-cat="spiritual" data-corridor="Bithoor Spiritual Corridor" data-lat="26.5122" data-lng="80.2874">
@@ -461,6 +462,13 @@
   </div>
 
   <div class="planner-body">
+    <p class="planner-step-label">1. Quick Start (1-Click Plans)</p>
+    <div class="planner-presets" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('spiritual')">🙏 Spiritual Tour</button>
+      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('heritage')">🏛️ 1857 Heritage</button>
+      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('family')">🌿 Family &amp; Parks</button>
+    </div>
+    <p class="planner-step-label">2. Or Pick Any Place</p>
     <div class="quick-add-row">
       <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
         <option value="">Choose a Kanpur place...</option>
@@ -469,10 +477,10 @@
     </div>
     <div class="planner-quick-actions" style="margin-bottom:14px;">
       <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build Plan</button>
-      <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear</button>
+      <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear All</button>
     </div>
 
-    <h4 style="margin:0 0 8px; font-size:13px;">Selected Places</h4>
+    <p class="planner-step-label">3. Your Route &amp; Stops</p>
     <ul id="plannerList" class="planner-list"></ul>
     <div id="routeEstimatorBox" class="route-estimator hidden"></div>
 

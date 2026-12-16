@@ -1405,3 +1405,106 @@ body.dark-mode .search-toolbar {
   border-color: transparent !important;
   box-shadow: 0 8px 20px -6px rgba(212, 77, 66, 0.48);
 }
+
+/* AI Smart Search Answer Box */
+.ai-search-box {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 250, 244, 0.94);
+  border: 1px solid rgba(184, 59, 49, 0.25);
+  color: #221a1d;
+  box-shadow: 0 10px 24px rgba(34, 26, 29, 0.08);
+}
+body.dark-theme .ai-search-box {
+  background: rgba(34, 27, 32, 0.92);
+  border-color: rgba(235, 191, 125, 0.3);
+  color: #f9efeb;
+}
+.ai-search-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b83b31;
+}
+body.dark-theme .ai-search-head {
+  color: #ebbf7d;
+}
+.ai-search-clear {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.ai-search-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.ai-top-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.ai-mini-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(34, 26, 29, 0.12);
+}
+body.dark-theme .ai-mini-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.ai-mini-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+}
+.ai-mini-info span {
+  opacity: 0.85;
+  font-size: 0.76rem;
+}
+.ai-mini-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ai-mini-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 59, 49, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-mini-btn.add {
+  background: #b83b31;
+  color: #fff;
+  border-color: #b83b31;
+}
+.planner-step-label {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
