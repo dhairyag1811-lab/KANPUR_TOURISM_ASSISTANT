@@ -1,3 +1,12 @@
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // Kanpur Tourism Assistant — Senior-Engineer Client Controller
 const PLACE_ALIASES = {
   "Kanpur Zoo": "Allen Forest Zoo",
