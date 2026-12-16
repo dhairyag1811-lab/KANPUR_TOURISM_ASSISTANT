@@ -98,30 +98,14 @@
 
 <section class="search-section" aria-label="Search the guide">
   <div class="search-intro">
-    <span class="section-tag">LIVE CITY SEARCH &amp; PROXIMITY</span>
+    <span class="section-tag">LIVE CITY SEARCH</span>
     <h2>Where would you like to go?</h2>
   </div>
   <div class="search-toolbar">
     <div class="search-control">
-      <input type="search" id="searchInput" placeholder="Ask or search anything (e.g., Moti Jheel entry fee, open parks, 1857)..." aria-label="Search places, hotels or food">
-      <button id="globalSearchBtn" type="button">✨ AI Search <span>→</span></button>
+      <input type="search" id="searchInput" placeholder="Search places, timings, entry fees, or ask anything..." aria-label="Search places, hotels or food">
+      <button id="globalSearchBtn" type="button">Search <span>→</span></button>
     </div>
-    <div class="gps-control">
-      <select id="radiusSelect" aria-label="Nearby radius">
-        <option value="3">Within 3 km</option>
-        <option value="5" selected>Within 5 km</option>
-        <option value="10">Within 10 km</option>
-        <option value="25">Within 25 km</option>
-      </select>
-      <button id="nearbyBtn" type="button" class="gps-btn">Nearby Me <span>◎</span></button>
-    </div>
-  </div>
-  <div class="mood-strip" aria-label="Quick Mood Filter">
-    <span>Quick Mood:</span>
-    <button type="button" class="mood-pill" onclick="applyMoodFilter('spiritual')">🙏 Peaceful Temples</button>
-    <button type="button" class="mood-pill" onclick="applyMoodFilter('historical')">🏛️ 1857 Heritage</button>
-    <button type="button" class="mood-pill" onclick="applyMoodFilter('parks')">🌿 Riverfront &amp; Parks</button>
-    <button type="button" class="mood-pill" onclick="document.getElementById('food')?.scrollIntoView({behavior:'smooth'})">🍲 Local Street Food</button>
   </div>
 </section>
 

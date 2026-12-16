@@ -1628,3 +1628,32 @@ body.dark-mode .planner-stop-card, body.dark-theme .planner-stop-card {
   margin-top: 8px;
   font-size: 12px;
 }
+
+/* Clean Single-Box Centered Search Alignment */
+.search-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+.search-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+}
+body.dark-mode .search-toolbar {
+  background: transparent !important;
+}
+.search-control {
+  width: min(580px, 100%) !important;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px -14px rgba(34, 26, 29, 0.18);
+}

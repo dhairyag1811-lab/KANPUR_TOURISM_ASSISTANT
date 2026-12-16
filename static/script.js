@@ -349,7 +349,7 @@ async function runSmartAiSearch(queryText) {
     modal.classList.add("open");
   }
   if (box) {
-    box.innerHTML = `<div class="ai-search-loading">✨ Searching smart results for <strong>${escapeHtml(q)}</strong>...</div>`;
+    box.innerHTML = `<div class="ai-search-loading">Finding details for <strong>${escapeHtml(q)}</strong>...</div>`;
   }
 
   try {
@@ -361,7 +361,7 @@ async function runSmartAiSearch(queryText) {
     const data = await res.json();
     const ids = new Set(data.matched_place_ids || []);
     const matchedPlaces = (data.matched_places && data.matched_places.length) ? data.matched_places : allApiPlaces.filter((p) => ids.has(p.place_id));
-    const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
+    const badge = "Kanpur Guide Result";
 
     let spotlightHtml = "";
 
@@ -428,7 +428,7 @@ async function runSmartAiSearch(queryText) {
     if (box) {
       box.innerHTML = `
         <div class="ai-search-head" style="padding-right:34px;">
-          <span>✨ ${badge}</span>
+          <span>${badge}</span>
         </div>
         ${data.answer ? `<p class="ai-search-text">${escapeHtml(data.answer)}</p>` : ""}
         ${spotlightHtml}
@@ -885,7 +885,7 @@ document.getElementById("recommendBtn")?.addEventListener("click", async () => {
   });
   const data = await res.json();
   const recs = data.recommendations || [];
-  const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
+  const badge = "Kanpur Guide Result";
   const summaryHtml = data.ai_summary
     ? `<div class="ai-search-box" style="grid-column:1 / -1; margin-top:0; margin-bottom:8px;">
          <div class="ai-search-head"><span>✨ ${badge} Recommendation</span></div>
@@ -1917,7 +1917,7 @@ function updateRouteEstimator() {
   const m = getTripMetrics();
   box.classList.remove("hidden");
   box.innerHTML = `
-    <div class="route-legs-title">🗺️ Step-by-Step Route (Kahan se Kahan)</div>
+    <div class="route-legs-title">🗺️ Step-by-Step Route</div>
     ${legRows.join("")}
     <div class="route-legs-total">
       <span>Total Distance: <strong>${totalKm.toFixed(1)} km</strong> (~${totalMins} min drive)</span>
