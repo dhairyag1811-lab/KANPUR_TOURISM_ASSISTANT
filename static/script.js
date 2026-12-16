@@ -337,7 +337,7 @@ async function runSmartAiSearch(queryText) {
   }
   if (box) {
     box.classList.remove("hidden");
-    box.innerHTML = `<div class="ai-search-loading">✨ Asking AI about <strong>${escapeHtml(q)}</strong>...</div>`;
+    box.innerHTML = `<div class="ai-search-loading">✨ Finding smart results for <strong>${escapeHtml(q)}</strong>...</div>`;
   }
 
   try {
@@ -349,49 +349,85 @@ async function runSmartAiSearch(queryText) {
     const data = await res.json();
     const ids = new Set(data.matched_place_ids || []);
     const matchedPlaces = allApiPlaces.filter((p) => ids.has(p.place_id));
-    if (box && data.answer) {
-      const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
-      const topCardsHtml = matchedPlaces.length
-        ? `<div class="ai-top-cards">${matchedPlaces
-            .map(
-              (p) => `
-              <div class="ai-mini-card">
-                <div class="ai-mini-info">
-                  <strong>${escapeHtml(p.name)}</strong>
-                  <span>${escapeHtml(p.locality)} · ${escapeHtml(p.timings)} · <b>${escapeHtml(p.entry_fee)}</b></span>
+    const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
+
+    let spotlightHtml = "";
+
+    // Case 1: Matched from the 21 Kanpur places -> show full visual card(s) centered at top!
+    if (matchedPlaces.length > 0) {
+      spotlightHtml = `<div class="ai-spotlight-grid">${matchedPlaces
+        .map((p) => {
+          const domCard = Array.from(document.querySelectorAll("#placesGrid .destination-card")).find(
+            (c) => findApiPlace(c.dataset.name)?.place_id === p.place_id
+          );
+          const imgSrc = domCard?.querySelector("img.card-image")?.getAttribute("src") || "";
+          const pred = p.crowd_prediction || {};
+          return `
+            <article class="place-card ai-spotlight-card">
+              ${
+                imgSrc
+                  ? `<div class="card-image-wrap"><img class="card-image" src="${imgSrc}" alt="${escapeHtml(p.name)}"><span class="image-kicker">KANPUR · ${escapeHtml((p.category || "SPOT").toUpperCase())}</span></div>`
+                  : ""
+              }
+              <div class="card-content">
+                <span class="card-eyebrow">${escapeHtml(p.locality || "KANPUR")}</span>
+                <h3>${escapeHtml(p.name)}</h3>
+                <p class="card-description">${escapeHtml(p.description || "")}</p>
+                <div class="destination-meta">
+                  <p><span>VISITING HOURS</span>${escapeHtml(p.timings || "Open Daily")}</p>
+                  <p><span>ENTRY</span>${escapeHtml(p.entry_fee || "Free")}</p>
                 </div>
-                <div class="ai-mini-actions">
-                  <button type="button" class="ai-mini-btn" onclick="showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Details ↗</button>
+                ${
+                  pred.crowd_level
+                    ? `<p class="nearby-note"><strong>Crowd Now:</strong> ${escapeHtml(pred.crowd_level)} (${pred.visit_score}% Visit Score)</p>`
+                    : ""
+                }
+                <div class="card-actions">
+                  <button type="button" class="read-more-btn" onclick="showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Discover More ↗</button>
                   <button type="button" class="ai-mini-btn add" onclick="addPlaceByIdToTrip(${p.place_id})">+ Trip</button>
+                  <a class="map-btn" href="https://maps.google.com/?q=${encodeURIComponent(p.name + " Kanpur")}" target="_blank" rel="noopener noreferrer">View Map ↗</a>
                 </div>
-              </div>`
-            )
-            .join("")}</div>`
-        : "";
+              </div>
+            </article>`;
+        })
+        .join("")}</div>`;
+    } else if (data.custom_place && data.custom_place.name) {
+      // Case 2: Place outside the 21 landmarks -> AI builds an instant Place Card right at the top center!
+      const cp = data.custom_place;
+      spotlightHtml = `
+        <div class="ai-spotlight-grid">
+          <article class="place-card ai-spotlight-card">
+            <div class="card-content">
+              <span class="card-eyebrow">✨ AI GENERATED PLACE · ${escapeHtml((cp.category || "EXPLORE").toUpperCase())}</span>
+              <h3>${escapeHtml(cp.name)}</h3>
+              <p class="nearby-note" style="margin-bottom:8px;"><strong>Location:</strong> ${escapeHtml(cp.locality || "India")}</p>
+              <p class="card-description">${escapeHtml(cp.description || data.answer || "")}</p>
+              <div class="destination-meta">
+                <p><span>VISITING HOURS</span>${escapeHtml(cp.timings || "Check locally")}</p>
+                <p><span>ENTRY</span>${escapeHtml(cp.entry_fee || "Varies")}</p>
+              </div>
+              ${cp.best_time ? `<p class="nearby-note"><strong>Best Time:</strong> ${escapeHtml(cp.best_time)}</p>` : ""}
+              <div class="card-actions">
+                <a class="map-btn" href="https://maps.google.com/?q=${encodeURIComponent(cp.name + " " + (cp.locality || ""))}" target="_blank" rel="noopener noreferrer">View Map ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>`;
+    }
+
+    if (box) {
       box.innerHTML = `
         <div class="ai-search-head">
-          <span>✨ ${badge} Answer</span>
-          <button type="button" class="ai-search-clear" onclick="clearAiSearch()">Clear ✕</button>
+          <span>✨ ${badge}</span>
+          <button type="button" class="ai-search-clear" onclick="clearAiSearch()">Close ✕</button>
         </div>
-        <p class="ai-search-text">${escapeHtml(data.answer)}</p>
-        ${topCardsHtml}
+        ${data.answer ? `<p class="ai-search-text">${escapeHtml(data.answer)}</p>` : ""}
+        ${spotlightHtml}
       `;
     }
-    if (ids.size > 0) {
-      const cards = document.querySelectorAll("#placesGrid .destination-card");
-      let visible = 0;
-      cards.forEach((card) => {
-        const matched = findApiPlace(card.dataset.name);
-        const show = matched && ids.has(matched.place_id);
-        card.classList.toggle("hidden", !show);
-        if (show) visible++;
-      });
-      document.getElementById("filterStatus").textContent = `AI matched ${visible} destination${visible === 1 ? "" : "s"} for "${q}"`;
-      syncMapWithVisibleCards();
-    } else {
-      // General / non-21-places query: show smart AI answer above and keep all 21 places visible below
-      filterCards("");
-    }
+
+    // Keep the rest of the website intact!
+    filterCards("");
   } catch (err) {
     filterCards(q);
   } finally {
@@ -836,18 +872,28 @@ document.getElementById("recommendBtn")?.addEventListener("click", async () => {
   });
   const data = await res.json();
   const recs = data.recommendations || [];
-  container.innerHTML = recs.map((r) => `
+  const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
+  const summaryHtml = data.ai_summary
+    ? `<div class="ai-search-box" style="grid-column:1 / -1; margin-top:0; margin-bottom:8px;">
+         <div class="ai-search-head"><span>✨ ${badge} Recommendation</span></div>
+         <p class="ai-search-text">${escapeHtml(data.ai_summary)}</p>
+       </div>`
+    : "";
+  container.innerHTML = summaryHtml + recs.map((r) => `
     <article class="rec-card">
       <div class="rec-top">
-        <span class="card-eyebrow">${r.category.toUpperCase()}</span>
-        <span class="rec-match">${r.match_pct}% Match</span>
+        <span class="card-eyebrow">${escapeHtml((r.category || "kanpur").toUpperCase())}</span>
+        <span class="rec-match">${r.match_pct || 90}% Match</span>
       </div>
-      <h4>${r.name}</h4>
-      <p class="card-description">${r.description}</p>
+      <h4>${escapeHtml(r.name)}</h4>
+      <p class="card-description">${escapeHtml(r.description)}</p>
       <p style="font-size:11px; color:var(--muted); margin-bottom:10px;">
-        <strong>Crowd Now:</strong> ${r.crowd_prediction.crowd_level} (${r.crowd_prediction.visit_score}% Visit Score)
+        <strong>Crowd Now:</strong> ${r.crowd_prediction?.crowd_level || "Moderate"} (${r.crowd_prediction?.visit_score || 85}% Visit Score) · <strong>Entry:</strong> ${escapeHtml(r.entry_fee || "Free")}
       </p>
-      <button type="button" class="read-more-btn" onclick="showDetails('${r.name.replace(/'/g, "\\'")}')">Discover More ↗</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="read-more-btn" onclick="showDetails('${r.name.replace(/'/g, "\\'")}')">Discover More ↗</button>
+        <button type="button" class="ai-mini-btn add" onclick="addPlaceByIdToTrip(${r.place_id})">+ Trip</button>
+      </div>
     </article>
   `).join("");
 });
@@ -979,24 +1025,73 @@ window.moveTripStop = function (idx, dir) {
   renderTripStops();
 };
 
+let plannerUserCoords = null;
+function ensurePlannerGps() {
+  if (plannerUserCoords || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      plannerUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, isGps: true };
+      renderTripStops();
+    },
+    () => {
+      plannerUserCoords = { lat: 26.4499, lng: 80.3319, isGps: false };
+    },
+    { timeout: 5000 }
+  );
+}
+
+function calcDistKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 function renderTripStops() {
+  ensurePlannerGps();
   const cnt = document.getElementById("plannerCount");
   if (cnt) cnt.textContent = tripStops.length;
   updateRouteEstimator();
   const list = document.getElementById("plannerList");
   if (!list) return;
+
+  const refCoords = plannerUserCoords || { lat: 26.4499, lng: 80.3319, isGps: false };
+  const refLabel = refCoords.isGps ? "from your location" : "from Kanpur Central";
+
   list.innerHTML = tripStops.length
-    ? tripStops.map((s, idx) => `
-      <li>
-        <span class="stop-num-badge">${idx + 1}</span>
-        <span style="flex:1; font-weight:600;">${s.name}</span>
-        <span style="display:flex;align-items:center;gap:4px;">
-          <button type="button" onclick="moveTripStop(${idx},-1)" title="Move up" style="border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;">↑</button>
-          <button type="button" onclick="moveTripStop(${idx},1)" title="Move down" style="border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;">↓</button>
-          <button type="button" onclick="tripStops.splice(${idx},1);renderTripStops();" title="Remove" style="border:0;background:none;font-size:16px;cursor:pointer;">×</button>
-        </span>
-      </li>`).join("")
-    : `<li style="color:var(--muted);">Click "✨ Auto-Build 1-Day Plan" or "+ Trip" on any place card to add stops!</li>`;
+    ? tripStops.map((s, idx) => {
+        const full = allApiPlaces.find((p) => p.place_id === s.place_id) || s;
+        const dist = (full.latitude && full.longitude)
+          ? `${calcDistKm(refCoords.lat, refCoords.lng, full.latitude, full.longitude).toFixed(1)} km ${refLabel}`
+          : "Kanpur";
+        const shortDesc = full.description
+          ? (full.description.length > 105 ? full.description.slice(0, 102) + "..." : full.description)
+          : "";
+        return `
+      <li class="planner-stop-card">
+        <div class="planner-stop-top">
+          <span class="stop-num-badge">${idx + 1}</span>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:13.5px;">${escapeHtml(full.name)}</div>
+            <div style="font-size:11.5px; color:var(--muted);">📍 ${escapeHtml(dist)}</div>
+          </div>
+          <span style="display:flex;align-items:center;gap:4px;">
+            <button type="button" onclick="moveTripStop(${idx},-1)" title="Move up" style="border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;">↑</button>
+            <button type="button" onclick="moveTripStop(${idx},1)" title="Move down" style="border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;">↓</button>
+            <button type="button" onclick="tripStops.splice(${idx},1);renderTripStops();" title="Remove" style="border:0;background:none;font-size:16px;cursor:pointer;">×</button>
+          </span>
+        </div>
+        <div class="planner-stop-meta">
+          <span>🕒 ${escapeHtml(full.timings || "Open Daily")}</span>
+          <span>🎟️ ${escapeHtml(full.entry_fee || "Free")}</span>
+        </div>
+        ${shortDesc ? `<p class="planner-stop-desc">${escapeHtml(shortDesc)}</p>` : ""}
+      </li>`;
+      }).join("")
+    : `<li style="color:var(--muted);">Pick a Quick Start plan above or choose any landmark below to see distance, entry fee &amp; details!</li>`;
 }
 window.copyItinerary = function (text) {
   if (navigator.clipboard) {
@@ -1999,9 +2094,9 @@ document.getElementById("plannerBtn")?.addEventListener("click", populateQuickAd
 window.addPlaceByIdToTrip = function (placeId) {
   const p = allApiPlaces.find((x) => x.place_id === placeId);
   if (!p) return;
-  if (!plannerStops.some((s) => s.place_id === p.place_id)) {
-    plannerStops.push(p);
-    if (typeof renderPlanner === "function") renderPlanner();
+  if (!tripStops.some((s) => s.place_id === p.place_id)) {
+    tripStops.push({ place_id: p.place_id, name: p.name });
+    renderTripStops();
     showToast(`Added ${p.name} to your Trip!`);
   } else {
     showToast(`${p.name} is already in your Trip`);
@@ -2025,10 +2120,10 @@ window.applyPresetTrip = function (presetKey) {
     showToast("Places are still loading — try again in a second.");
     return;
   }
-  plannerStops.length = 0;
-  chosen.forEach((p) => plannerStops.push(p));
+  tripStops.length = 0;
+  chosen.forEach((p) => tripStops.push({ place_id: p.place_id, name: p.name }));
   const titleInput = document.getElementById("itineraryTitle");
   if (titleInput) titleInput.value = titles[presetKey] || "My Kanpur Trip";
-  if (typeof renderPlanner === "function") renderPlanner();
+  renderTripStops();
   showToast(`Loaded "${titles[presetKey]}" (${chosen.length} stops)!`);
 };

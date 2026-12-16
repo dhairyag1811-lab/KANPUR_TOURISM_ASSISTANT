@@ -623,10 +623,45 @@ def api_dl_recommend():
         return jsonify({"error": "Please enter an interest (e.g., temples, 1857 history, nature)"}), 400
 
     places = load_json(PLACES_FILE)
-    recs = recommend_by_interest(interest, places, top_k=3)
-    names_str = ", ".join(r["name"] for r in recs)
-    ai_summary = f"Top AI-matched Kanpur spots for '{interest}': {names_str}."
-    return jsonify({"interest": interest, "recommendations": recs, "ai_summary": ai_summary})
+    ai_res = smart_search_with_ai(interest, places)
+    ai_ids = ai_res.get("matched_place_ids") or []
+    ai_summary = ai_res.get("answer") or ""
+    mode = ai_res.get("mode") or "local-ai"
+
+    # Build enriched recommendations prioritizing AI-matched places + Cosine Similarity fallback
+    dl_recs = recommend_by_interest(interest, places, top_k=6)
+    dl_map = {r["place_id"]: r for r in dl_recs}
+    place_map = {p["place_id"]: p for p in places}
+
+    final_recs = []
+    for idx, pid in enumerate(ai_ids[:3]):
+        if pid in dl_map:
+            final_recs.append(dl_map[pid])
+        elif pid in place_map:
+            item = dict(place_map[pid])
+            item["match_pct"] = max(82, 96 - idx * 5)
+            item["crowd_prediction"] = predict_crowd_and_visit_score(place_map[pid])
+            final_recs.append(item)
+
+    if len(final_recs) < 3:
+        used = {r["place_id"] for r in final_recs}
+        for r in dl_recs:
+            if r["place_id"] not in used:
+                final_recs.append(r)
+                used.add(r["place_id"])
+            if len(final_recs) >= 3:
+                break
+
+    if not ai_summary:
+        names_str = ", ".join(r["name"] for r in final_recs)
+        ai_summary = f"Top AI-matched Kanpur spots for '{interest}': {names_str}."
+
+    return jsonify({
+        "interest": interest,
+        "recommendations": final_recs,
+        "ai_summary": ai_summary,
+        "mode": mode,
+    })
 
 
 @app.route("/api/ai-insights", methods=["GET"])
@@ -667,10 +702,10 @@ def api_ai_insights():
 
 
 def smart_search_with_ai(query, places):
-    """Answer any natural-language search query and return matched place_ids."""
+    """Answer any natural-language search query, match 21 places, or build a live AI place card."""
     q = (query or "").strip()
     if not q:
-        return {"query": "", "answer": "", "matched_place_ids": [p["place_id"] for p in places], "mode": "all"}
+        return {"query": "", "answer": "", "matched_place_ids": [], "custom_place": None, "mode": "all"}
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if api_key:
@@ -695,10 +730,11 @@ def smart_search_with_ai(query, places):
             prompt = (
                 "You are the Smart AI Search Engine for Kanpur Tourism Assistant. "
                 "The user searched for: " + json.dumps(q) + ". "
-                "Using LANDMARKS_JSON (and Google Search if needed for latest fees/timings or general queries), "
-                "return ONLY valid JSON with keys: "
-                "answer (a helpful, concise 2-3 sentence direct answer in the user's language/vibe, no markdown asterisks) "
-                "and matched_place_ids (array of matching integer place_ids from LANDMARKS_JSON, max 6, or empty if general query).\n"
+                "Using LANDMARKS_JSON and live Google Search, return ONLY valid JSON with these exact keys: "
+                "1. matched_place_ids: array of matching integer place_ids from LANDMARKS_JSON (up to 3) if the query refers to any of those 21 Kanpur places, else []. "
+                "2. custom_place: if the user searched for a specific real place/temple/mall/landmark/restaurant/city NOT in LANDMARKS_JSON, return an object "
+                "{name, category, locality, timings, entry_fee, best_time, description}; otherwise null. "
+                "3. answer: a helpful, concise 2-3 sentence direct reply in the user's language/vibe (no markdown asterisks). "
                 f"LANDMARKS_JSON: {json.dumps(compact, ensure_ascii=False)}"
             )
             resp = None
@@ -722,24 +758,33 @@ def smart_search_with_ai(query, places):
                 parsed = json.loads(raw[s : e + 1])
                 valid_ids = {p["place_id"] for p in places}
                 ids = [int(pid) for pid in parsed.get("matched_place_ids", []) if str(pid).isdigit() and int(pid) in valid_ids]
+                custom_place = parsed.get("custom_place")
+                if not isinstance(custom_place, dict) or not custom_place.get("name"):
+                    custom_place = None
                 ans = (parsed.get("answer") or "").strip()
-                if ans:
-                    return {"query": q, "answer": ans, "matched_place_ids": ids, "mode": "gemini"}
+                if ans or ids or custom_place:
+                    return {
+                        "query": q,
+                        "answer": ans,
+                        "matched_place_ids": ids,
+                        "custom_place": custom_place,
+                        "mode": "gemini",
+                    }
         except Exception as exc:
             print("SMART_SEARCH_ERR:", repr(exc))
 
-    # Local AI fallback: combine keyword + Cosine-Similarity + local conversational reply
+    # Local AI fallback
     ql = q.lower()
     keyword_ids = [
         p["place_id"]
         for p in places
         if ql in " ".join([p.get("name", ""), p.get("locality", ""), p.get("category", ""), p.get("corridor", ""), p.get("description", ""), p.get("entry_fee", "")]).lower()
     ]
-    sim_recs = recommend_by_interest(q, places, top_k=4)
-    sim_ids = [r["place_id"] for r in sim_recs if r.get("match_score", 0) > 0]
-    merged_ids = list(dict.fromkeys(keyword_ids + sim_ids))[:6]
+    sim_recs = recommend_by_interest(q, places, top_k=3)
+    sim_ids = [r["place_id"] for r in sim_recs if r.get("match_score", 0) > 0.15]
+    merged_ids = list(dict.fromkeys(keyword_ids + sim_ids))[:3]
     answer = _build_local_ai_reply(q, places)
-    return {"query": q, "answer": answer, "matched_place_ids": merged_ids, "mode": "local-ai"}
+    return {"query": q, "answer": answer, "matched_place_ids": merged_ids, "custom_place": None, "mode": "local-ai"}
 
 
 @app.route("/api/smart-search", methods=["POST"])
