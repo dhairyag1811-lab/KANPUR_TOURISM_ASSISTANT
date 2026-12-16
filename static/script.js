@@ -1067,16 +1067,15 @@ function renderTripStops() {
         const dist = (full.latitude && full.longitude)
           ? `${calcDistKm(refCoords.lat, refCoords.lng, full.latitude, full.longitude).toFixed(1)} km ${refLabel}`
           : "Kanpur";
-        const shortDesc = full.description
-          ? (full.description.length > 105 ? full.description.slice(0, 102) + "..." : full.description)
-          : "";
+        const storyObj = typeof getPlaceStoryAndHistory === "function" ? getPlaceStoryAndHistory(full) : null;
+        const storyText = (storyObj && storyObj.history) ? storyObj.history : (full.description || "");
         return `
       <li class="planner-stop-card">
         <div class="planner-stop-top">
           <span class="stop-num-badge">${idx + 1}</span>
           <div style="flex:1; min-width:0;">
             <div style="font-weight:700; font-size:13.5px;">${escapeHtml(full.name)}</div>
-            <div style="font-size:11.5px; color:var(--muted);">📍 ${escapeHtml(dist)}</div>
+            <div style="font-size:11.5px; color:var(--accent); font-weight:600;">📍 ${escapeHtml(dist)}</div>
           </div>
           <span style="display:flex;align-items:center;gap:4px;">
             <button type="button" onclick="moveTripStop(${idx},-1)" title="Move up" style="border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;">↑</button>
@@ -1085,13 +1084,14 @@ function renderTripStops() {
           </span>
         </div>
         <div class="planner-stop-meta">
-          <span>🕒 ${escapeHtml(full.timings || "Open Daily")}</span>
-          <span>🎟️ ${escapeHtml(full.entry_fee || "Free")}</span>
+          <span>🕒 <strong>Timings:</strong> ${escapeHtml(full.timings || "Open Daily")}</span>
+          <span>🎟️ <strong>Entry Fee:</strong> ${escapeHtml(full.entry_fee || "Free")}</span>
         </div>
-        ${shortDesc ? `<p class="planner-stop-desc">${escapeHtml(shortDesc)}</p>` : ""}
+        ${full.description ? `<p class="planner-stop-desc"><strong>✨ Place Vibe:</strong> ${escapeHtml(full.description)}</p>` : ""}
+        ${storyText && storyText !== full.description ? `<p class="planner-stop-story"><strong>📖 Story:</strong> ${escapeHtml(storyText)}</p>` : ""}
       </li>`;
       }).join("")
-    : `<li style="color:var(--muted);">Pick a Quick Start plan above or choose any landmark below to see distance, entry fee &amp; details!</li>`;
+    : `<li style="color:var(--muted);">Select 1 or more places below (or tap a Quick Start tour) to generate cards with distance, entry fee &amp; story!</li>`;
 }
 window.copyItinerary = function (text) {
   if (navigator.clipboard) {

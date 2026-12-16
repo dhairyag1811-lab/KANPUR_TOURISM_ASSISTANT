@@ -463,10 +463,19 @@
 
   <div class="planner-body">
     <p class="planner-step-label">1. Quick Start (1-Click Plans)</p>
-    <div class="planner-presets" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('spiritual')">🙏 Spiritual Tour</button>
-      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('heritage')">🏛️ 1857 Heritage</button>
-      <button type="button" class="planner-pill-btn" onclick="applyPresetTrip('family')">🌿 Family &amp; Parks</button>
+    <div class="planner-presets" style="display:grid; gap:6px; margin-bottom:12px;">
+      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('spiritual')">
+        <strong>🙏 Spiritual Tour</strong>
+        <small>JK Temple · ISKCON · Bithoor · Atal Ghat</small>
+      </button>
+      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('heritage')">
+        <strong>🏛️ 1857 Heritage</strong>
+        <small>Nana Rao Park · Memorial Church · Phool Bagh · Museum</small>
+      </button>
+      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('family')">
+        <strong>🌿 Family &amp; Parks</strong>
+        <small>Kanpur Zoo · Moti Jheel · Ganga Barrage · Blue World</small>
+      </button>
     </div>
     <p class="planner-step-label">2. Or Pick Any Place</p>
     <div class="quick-add-row">
