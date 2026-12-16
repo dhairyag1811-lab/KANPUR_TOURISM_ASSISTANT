@@ -1511,7 +1511,7 @@ body.dark-mode .ai-mini-card, body.dark-theme .ai-mini-card {
 
 /* Centered Top Spotlight Card for AI Search */
 #aiSearchModal {
-  z-index: 350;
+  z-index: 9999;
 }
 .ai-search-modal-content {
   width: min(760px, 96vw) !important;

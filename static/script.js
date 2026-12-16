@@ -385,7 +385,7 @@ async function runSmartAiSearch(queryText) {
                     : ""
                 }
                 <div class="card-actions">
-                  <button type="button" class="read-more-btn" onclick="clearAiSearch(); showDetails('${escapeHtml(p.name.split("(")[0].trim())}')">Discover More ↗</button>
+                  <button type="button" class="read-more-btn" onclick="clearAiSearch(); showDetails('${escapeHtml(p.name)}')">Discover More ↗</button>
                   <button type="button" class="ai-mini-btn add" onclick="addPlaceByIdToTrip(${p.place_id})">+ Trip</button>
                   <a class="map-btn" href="https://maps.google.com/?q=${encodeURIComponent(p.name + " Kanpur")}" target="_blank" rel="noopener noreferrer">View Map ↗</a>
                 </div>
@@ -426,8 +426,7 @@ async function runSmartAiSearch(queryText) {
       `;
     }
 
-    // Keep the rest of the website completely intact behind the pop-up!
-    filterCards("");
+    // Rest of the website stays 100% untouched behind the pop-up!
   } catch (err) {
     if (box) {
       box.innerHTML = `<p class="ai-search-text">Could not reach AI search right now. Please try again.</p>`;
@@ -454,9 +453,8 @@ document.getElementById("aiSearchModal")?.addEventListener("click", (e) => {
 
 document.getElementById("searchInput")?.addEventListener("input", (e) => {
   if (!e.target.value.trim()) {
-    document.getElementById("aiSearchBox")?.classList.add("hidden");
+    clearAiSearch();
   }
-  filterCards(e.target.value);
 });
 document.getElementById("searchInput")?.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
@@ -1097,7 +1095,7 @@ function renderTripStops() {
         ${storyText && storyText !== full.description ? `<p class="planner-stop-story"><strong>📖 Story:</strong> ${escapeHtml(storyText)}</p>` : ""}
       </li>`;
       }).join("")
-    : `<li style="color:var(--muted);">Select 1 or more places below (or tap a Quick Start tour) to generate cards with distance, entry fee &amp; story!</li>`;
+    : `<li style="color:var(--muted);">Select 1 or more places above to view distance from you, entry fee &amp; story!</li>`;
 }
 window.copyItinerary = function (text) {
   if (navigator.clipboard) {
@@ -2133,3 +2131,10 @@ window.applyPresetTrip = function (presetKey) {
   renderTripStops();
   showToast(`Loaded "${titles[presetKey]}" (${chosen.length} stops)!`);
 };
+
+document.getElementById("quickAddPlaceSelect")?.addEventListener("change", (e) => {
+  const pid = parseInt(e.target.value || "", 10);
+  if (!pid) return;
+  addPlaceByIdToTrip(pid);
+  e.target.value = "";
+});

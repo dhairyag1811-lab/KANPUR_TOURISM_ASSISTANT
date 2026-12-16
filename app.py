@@ -701,13 +701,73 @@ def api_ai_insights():
 
 
 
+def _find_direct_place_matches(query, places):
+    ql = (query or "").strip().lower()
+    if not ql:
+        return []
+    aliases = {
+        "kanpur zoo": 7,
+        "zoo": 7,
+        "allen forest": 7,
+        "blue world": 11,
+        "moti jheel": 8,
+        "motijheel": 8,
+        "jk temple": 1,
+        "j.k. temple": 1,
+        "radhakrishna": 1,
+        "bithoor": 2,
+        "valmiki": 2,
+        "anandeshwar": 3,
+        "parmat": 3,
+        "iskcon": 4,
+        "jain glass": 5,
+        "kaanch": 5,
+        "siddhanath": 6,
+        "jajmau": 6,
+        "ganga barrage": 9,
+        "lav kush": 9,
+        "atal ghat": 10,
+        "gautam buddha": 12,
+        "buddha park": 12,
+        "nana rao": 13,
+        "memorial church": 14,
+        "all souls": 14,
+        "massacre ghat": 15,
+        "satti chaura": 15,
+        "phool bagh": 16,
+        "sangrahalaya": 17,
+        "museum": 17,
+        "planetarium": 18,
+        "z square": 19,
+        "naveen market": 20,
+        "bada chauraha": 21,
+        "thaggu": 21,
+    }
+    direct_ids = []
+    for key, pid in aliases.items():
+        if key in ql and pid not in direct_ids:
+            direct_ids.append(pid)
+    if direct_ids:
+        return direct_ids[:3]
+
+    for p in places:
+        pname = p.get("name", "").lower()
+        base_name = pname.split("(")[0].strip()
+        if (base_name and base_name in ql) or (len(ql) >= 4 and ql in pname):
+            if p["place_id"] not in direct_ids:
+                direct_ids.append(p["place_id"])
+    return direct_ids[:3]
+
+
 def smart_search_with_ai(query, places):
-    """Answer any natural-language search query, match 21 places, or build a live AI place card."""
+    """Answer any natural-language search query, match 21 places accurately, or build a live AI place card."""
     q = (query or "").strip()
     if not q:
         return {"query": "", "answer": "", "matched_place_ids": [], "custom_place": None, "mode": "all"}
 
+    direct_ids = _find_direct_place_matches(q, places)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
+
     if api_key:
         try:
             from google import genai
@@ -731,7 +791,7 @@ def smart_search_with_ai(query, places):
                 "You are the Smart AI Search Engine for Kanpur Tourism Assistant. "
                 "The user searched for: " + json.dumps(q) + ". "
                 "Using LANDMARKS_JSON and live Google Search, return ONLY valid JSON with these exact keys: "
-                "1. matched_place_ids: array of matching integer place_ids from LANDMARKS_JSON (up to 3) if the query refers to any of those 21 Kanpur places, else []. "
+                "1. matched_place_ids: array of matching integer place_ids from LANDMARKS_JSON (up to 3) ONLY if the query refers to those 21 Kanpur places, else []. "
                 "2. custom_place: if the user searched for a specific real place/temple/mall/landmark/restaurant/city NOT in LANDMARKS_JSON, return an object "
                 "{name, category, locality, timings, entry_fee, best_time, description}; otherwise null. "
                 "3. answer: a helpful, concise 2-3 sentence direct reply in the user's language/vibe (no markdown asterisks). "
@@ -757,34 +817,31 @@ def smart_search_with_ai(query, places):
             if s != -1 and e != -1:
                 parsed = json.loads(raw[s : e + 1])
                 valid_ids = {p["place_id"] for p in places}
-                ids = [int(pid) for pid in parsed.get("matched_place_ids", []) if str(pid).isdigit() and int(pid) in valid_ids]
-                custom_place = parsed.get("custom_place")
+                ai_ids = [int(pid) for pid in parsed.get("matched_place_ids", []) if str(pid).isdigit() and int(pid) in valid_ids]
+                final_ids = direct_ids if direct_ids else ai_ids
+                custom_place = None if final_ids else parsed.get("custom_place")
                 if not isinstance(custom_place, dict) or not custom_place.get("name"):
                     custom_place = None
                 ans = (parsed.get("answer") or "").strip()
-                if ans or ids or custom_place:
+                if ans or final_ids or custom_place:
                     return {
                         "query": q,
                         "answer": ans,
-                        "matched_place_ids": ids,
+                        "matched_place_ids": final_ids,
                         "custom_place": custom_place,
                         "mode": "gemini",
                     }
         except Exception as exc:
             print("SMART_SEARCH_ERR:", repr(exc))
 
-    # Local AI fallback
-    ql = q.lower()
-    keyword_ids = [
-        p["place_id"]
-        for p in places
-        if ql in " ".join([p.get("name", ""), p.get("locality", ""), p.get("category", ""), p.get("corridor", ""), p.get("description", ""), p.get("entry_fee", "")]).lower()
-    ]
-    sim_recs = recommend_by_interest(q, places, top_k=3)
-    sim_ids = [r["place_id"] for r in sim_recs if r.get("match_score", 0) > 0.15]
-    merged_ids = list(dict.fromkeys(keyword_ids + sim_ids))[:3]
+    # Deterministic local AI fallback (never return wrong random places!)
+    if direct_ids:
+        matched = [p for p in places if p["place_id"] in direct_ids]
+        summary = " | ".join(f"{p['name']} ({p['timings']}, Entry: {p['entry_fee']})" for p in matched)
+        return {"query": q, "answer": summary, "matched_place_ids": direct_ids, "custom_place": None, "mode": "local-ai"}
+
     answer = _build_local_ai_reply(q, places)
-    return {"query": q, "answer": answer, "matched_place_ids": merged_ids, "custom_place": None, "mode": "local-ai"}
+    return {"query": q, "answer": answer, "matched_place_ids": [], "custom_place": None, "mode": "local-ai"}
 
 
 @app.route("/api/smart-search", methods=["POST"])

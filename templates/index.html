@@ -455,28 +455,12 @@
   <div class="chat-header">
     <div>
       <h3>Trip Planner</h3>
-      <small>Pick places, view route &amp; save</small>
+      <small>Select places to see distance, fees, story &amp; route</small>
     </div>
     <button id="closePlannerBtn" type="button" aria-label="Close planner">×</button>
   </div>
 
   <div class="planner-body">
-    <p class="planner-step-label">1. Quick Start (1-Click Plans)</p>
-    <div class="planner-presets" style="display:grid; gap:6px; margin-bottom:12px;">
-      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('spiritual')">
-        <strong>🙏 Spiritual Tour</strong>
-        <small>JK Temple · ISKCON · Bithoor · Atal Ghat</small>
-      </button>
-      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('heritage')">
-        <strong>🏛️ 1857 Heritage</strong>
-        <small>Nana Rao Park · Memorial Church · Phool Bagh · Museum</small>
-      </button>
-      <button type="button" class="planner-pill-btn preset-rich-btn" onclick="applyPresetTrip('family')">
-        <strong>🌿 Family &amp; Parks</strong>
-        <small>Kanpur Zoo · Moti Jheel · Ganga Barrage · Blue World</small>
-      </button>
-    </div>
-    <p class="planner-step-label">2. Or Pick Any Place</p>
     <div class="quick-add-row">
       <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
         <option value="">Choose a Kanpur place...</option>
@@ -484,25 +468,13 @@
       <button id="quickAddPlaceBtn" type="button" class="quick-add-btn">+ Add</button>
     </div>
     <div class="planner-quick-actions" style="margin-bottom:14px;">
-      <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build Plan</button>
       <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear All</button>
     </div>
 
-    <p class="planner-step-label">3. Your Route &amp; Stops</p>
     <ul id="plannerList" class="planner-list"></ul>
     <div id="routeEstimatorBox" class="route-estimator hidden"></div>
 
-    <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin:8px 0 10px;">🗺️ Open Route in Google Maps ↗</button>
-
-    <form id="plannerForm" class="planner-save-inline">
-      <input id="itineraryTitle" type="text" placeholder="Trip name (e.g., Sunday Plan)" required maxlength="100">
-      <button type="submit" class="quick-add-btn">Save</button>
-    </form>
-
-    <div class="saved-circuits-wrap" style="margin-top:18px;">
-      <h4 style="margin:0 0 8px; font-size:13px;">Saved Trips</h4>
-      <div id="savedItineraries"></div>
-    </div>
+    <button id="openRouteBtn" type="button" class="read-more-btn" style="width:100%; justify-content:center; margin:10px 0 0;">🗺️ Open Route in Google Maps ↗</button>
   </div>
 </aside>
 
