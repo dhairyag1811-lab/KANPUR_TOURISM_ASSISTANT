@@ -351,7 +351,7 @@ async function runSmartAiSearch(queryText) {
     });
     const data = await res.json();
     const ids = new Set(data.matched_place_ids || []);
-    const matchedPlaces = allApiPlaces.filter((p) => ids.has(p.place_id));
+    const matchedPlaces = (data.matched_places && data.matched_places.length) ? data.matched_places : allApiPlaces.filter((p) => ids.has(p.place_id));
     const badge = data.mode === "gemini" ? "Gemini Live AI" : "Smart AI";
 
     let spotlightHtml = "";
@@ -1030,15 +1030,51 @@ window.moveTripStop = function (idx, dir) {
 };
 
 let plannerUserCoords = null;
+function updatePlannerOriginUI() {
+  const el = document.getElementById("plannerOriginText");
+  if (!el) return;
+  if (plannerUserCoords && plannerUserCoords.isGps) {
+    el.textContent = `📍 Start: Your Exact GPS (${plannerUserCoords.lat.toFixed(4)}, ${plannerUserCoords.lng.toFixed(4)})`;
+  } else {
+    el.textContent = "📍 Start: Kanpur Central (tap 'Use My GPS' for exact location)";
+  }
+}
+
+window.detectPlannerGps = function () {
+  if (!navigator.geolocation) {
+    showToast("GPS not supported in this browser.");
+    return;
+  }
+  const el = document.getElementById("plannerOriginText");
+  if (el) el.textContent = "📍 Detecting your exact GPS location...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      plannerUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, isGps: true };
+      updatePlannerOriginUI();
+      renderTripStops();
+      showToast("Exact GPS location updated!");
+    },
+    () => {
+      plannerUserCoords = { lat: 26.4499, lng: 80.3319, isGps: false };
+      updatePlannerOriginUI();
+      showToast("GPS blocked — using Kanpur Central as starting point.");
+    },
+    { enableHighAccuracy: true, timeout: 6000 }
+  );
+};
+
 function ensurePlannerGps() {
+  updatePlannerOriginUI();
   if (plannerUserCoords || !navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       plannerUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, isGps: true };
+      updatePlannerOriginUI();
       renderTripStops();
     },
     () => {
       plannerUserCoords = { lat: 26.4499, lng: 80.3319, isGps: false };
+      updatePlannerOriginUI();
     },
     { timeout: 5000 }
   );
@@ -1068,9 +1104,16 @@ function renderTripStops() {
   list.innerHTML = tripStops.length
     ? tripStops.map((s, idx) => {
         const full = allApiPlaces.find((p) => p.place_id === s.place_id) || s;
-        const dist = (full.latitude && full.longitude)
-          ? `${calcDistKm(refCoords.lat, refCoords.lng, full.latitude, full.longitude).toFixed(1)} km ${refLabel}`
-          : "Kanpur";
+        const distFromUser = (full.latitude && full.longitude)
+          ? calcDistKm(refCoords.lat, refCoords.lng, full.latitude, full.longitude).toFixed(1)
+          : null;
+        const prevFull = idx > 0 ? (allApiPlaces.find((p) => p.place_id === tripStops[idx - 1].place_id) || tripStops[idx - 1]) : null;
+        let legLabel = distFromUser ? `${distFromUser} km ${refLabel}` : "Kanpur";
+        if (idx > 0 && prevFull && prevFull.latitude && prevFull.longitude && full.latitude && full.longitude) {
+          const legKm = calcDistKm(prevFull.latitude, prevFull.longitude, full.latitude, full.longitude).toFixed(1);
+          legLabel = `From ${prevFull.name.split("(")[0].trim()} → ${legKm} km` + (distFromUser ? ` (${distFromUser} km ${refLabel})` : "");
+        }
+        const dist = legLabel;
         const storyObj = typeof getPlaceStoryAndHistory === "function" ? getPlaceStoryAndHistory(full) : null;
         const storyText = (storyObj && storyObj.history) ? storyObj.history : (full.description || "");
         return `
@@ -1837,15 +1880,41 @@ function updateRouteEstimator() {
     box.classList.add("hidden");
     return;
   }
+
+  const refCoords = plannerUserCoords || { lat: 26.4499, lng: 80.3319, isGps: false };
+  const startName = refCoords.isGps ? "Your Location" : "Kanpur Central";
+  let prevLat = refCoords.lat;
+  let prevLng = refCoords.lng;
+  let prevName = startName;
+  let totalKm = 0;
+
+  const legRows = tripStops.map((s, idx) => {
+    const full = allApiPlaces.find((p) => p.place_id === s.place_id) || s;
+    const stopName = (full.name || "").split("(")[0].trim();
+    let legKm = 0;
+    if (full.latitude && full.longitude) {
+      legKm = calcDistKm(prevLat, prevLng, full.latitude, full.longitude);
+      totalKm += legKm;
+      prevLat = full.latitude;
+      prevLng = full.longitude;
+    }
+    const mins = Math.max(5, Math.round(legKm * 3.2));
+    const rowHtml = `<div class="route-leg-row"><strong>${idx + 1}.</strong> ${escapeHtml(prevName)} → <strong>${escapeHtml(stopName)}</strong> <span>${legKm.toFixed(1)} km (~${mins} min)</span></div>`;
+    prevName = stopName;
+    return rowHtml;
+  });
+
+  const totalMins = Math.max(10, Math.round(totalKm * 3.2));
   const m = getTripMetrics();
   box.classList.remove("hidden");
-  box.innerHTML = m.hasRoute
-    ? `
-      <span>Distance: <strong>${m.kmRounded} km</strong> (~${m.estMins} min drive)</span>
-      <span>${m.modeLabel}: <strong>₹${m.transportCost}</strong> · Entry Fees: <strong>₹${m.entryFees}</strong></span>
-      <span>Est. Total Budget: <strong>₹${m.totalCost}</strong> (excl. food)</span>
-    `
-    : `<span>Entry Fees (${tripStops.length} stop): <strong>₹${m.entryFees}</strong> · Add 1 more stop for route fare</span>`;
+  box.innerHTML = `
+    <div class="route-legs-title">🗺️ Step-by-Step Route (Kahan se Kahan)</div>
+    ${legRows.join("")}
+    <div class="route-legs-total">
+      <span>Total Distance: <strong>${totalKm.toFixed(1)} km</strong> (~${totalMins} min drive)</span>
+      <span>Total Entry Fees: <strong>₹${m.entryFees}</strong></span>
+    </div>
+  `;
 }
 
 document.getElementById("transportModeSelect")?.addEventListener("change", updateRouteEstimator);
@@ -2138,3 +2207,16 @@ document.getElementById("quickAddPlaceSelect")?.addEventListener("change", (e) =
   addPlaceByIdToTrip(pid);
   e.target.value = "";
 });
+
+window.copyCurrentTrip = function () {
+  if (!tripStops.length) {
+    showToast("Add at least 1 place first!");
+    return;
+  }
+  const text = tripStops.map((s, i) => `${i + 1}. ${s.name}`).join("\n");
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText("My Kanpur Trip:\n" + text).then(() => showToast("Trip plan copied!"));
+  } else {
+    showToast("Trip ready to share!");
+  }
+};

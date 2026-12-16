@@ -461,14 +461,20 @@
   </div>
 
   <div class="planner-body">
+    <div id="plannerOriginBar" class="planner-origin-bar">
+      <span id="plannerOriginText">📍 Start: Kanpur Central (tap GPS for exact location)</span>
+      <button type="button" class="ai-mini-btn" onclick="detectPlannerGps()">📍 Use My GPS</button>
+    </div>
     <div class="quick-add-row">
       <select id="quickAddPlaceSelect" aria-label="Choose a Kanpur landmark to add">
         <option value="">Choose a Kanpur place...</option>
       </select>
       <button id="quickAddPlaceBtn" type="button" class="quick-add-btn">+ Add</button>
     </div>
-    <div class="planner-quick-actions" style="margin-bottom:14px;">
-      <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear All</button>
+    <div class="planner-quick-actions" style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="autoPlanBtn" type="button" class="planner-pill-btn primary-soft">✨ Auto-Build Plan</button>
+      <button type="button" class="planner-pill-btn" onclick="copyCurrentTrip()">📋 Copy Plan</button>
+      <button id="clearTripBtn" type="button" class="planner-pill-btn">Clear</button>
     </div>
 
     <ul id="plannerList" class="planner-list"></ul>

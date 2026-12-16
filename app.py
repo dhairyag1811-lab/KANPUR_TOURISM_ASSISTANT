@@ -824,10 +824,17 @@ def smart_search_with_ai(query, places):
                     custom_place = None
                 ans = (parsed.get("answer") or "").strip()
                 if ans or final_ids or custom_place:
+                    matched_objs = []
+                    for p in places:
+                        if p["place_id"] in final_ids:
+                            item = dict(p)
+                            item["crowd_prediction"] = predict_crowd_and_visit_score(p)
+                            matched_objs.append(item)
                     return {
                         "query": q,
                         "answer": ans,
                         "matched_place_ids": final_ids,
+                        "matched_places": matched_objs,
                         "custom_place": custom_place,
                         "mode": "gemini",
                     }
@@ -836,12 +843,17 @@ def smart_search_with_ai(query, places):
 
     # Deterministic local AI fallback (never return wrong random places!)
     if direct_ids:
-        matched = [p for p in places if p["place_id"] in direct_ids]
+        matched = []
+        for p in places:
+            if p["place_id"] in direct_ids:
+                item = dict(p)
+                item["crowd_prediction"] = predict_crowd_and_visit_score(p)
+                matched.append(item)
         summary = " | ".join(f"{p['name']} ({p['timings']}, Entry: {p['entry_fee']})" for p in matched)
-        return {"query": q, "answer": summary, "matched_place_ids": direct_ids, "custom_place": None, "mode": "local-ai"}
+        return {"query": q, "answer": summary, "matched_place_ids": direct_ids, "matched_places": matched, "custom_place": None, "mode": "local-ai"}
 
     answer = _build_local_ai_reply(q, places)
-    return {"query": q, "answer": answer, "matched_place_ids": [], "custom_place": None, "mode": "local-ai"}
+    return {"query": q, "answer": answer, "matched_place_ids": [], "matched_places": [], "custom_place": None, "mode": "local-ai"}
 
 
 @app.route("/api/smart-search", methods=["POST"])
